@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import SyncOutlinedIcon from '@mui/icons-material/SyncOutlined';
@@ -46,10 +46,10 @@ const ETIQUETAS_ESTADO: Record<EstadoMateria, string> = {
 };
 
 const COLORES_ESTADO: Record<EstadoMateria, string> = {
-    pendiente: "text-slate-500 dark:text-slate-500",
-    en_curso: "text-cyan-700 dark:text-cyan-400 font-bold",
-    regular: "text-amber-600 dark:text-amber-400",
-    aprobada: "text-emerald-600 dark:text-emerald-400",
+    pendiente: "text-slate-700 dark:text-slate-500",
+    en_curso: "text-blue-900 dark:text-cyan-400 font-bold",
+    regular: "text-amber-800 dark:text-amber-400",
+    aprobada: "text-green-900 font-bold dark:text-emerald-400 dark:font-normal",
 };
 
 const SIGUIENTE_ESTADO: Record<EstadoMateria, EstadoMateria> = {
@@ -103,28 +103,28 @@ export default function MateriaCard({
         if (isSeleccionada || isDestacada) {
             switch (estadoMostrar) {
                 case "aprobada":
-                    return "border-emerald-500 bg-emerald-50 dark:bg-[#0a1a14] shadow-[0_0_12px_rgba(52,211,153,0.3)]";
+                    return "border-green-800 bg-green-200 dark:border-emerald-500 dark:bg-[#0a1a14] shadow-[0_0_12px_rgba(52,211,153,0.3)]";
                 case "regular":
-                    return "border-amber-500 bg-amber-50 dark:bg-[#1a1508] shadow-[0_0_12px_rgba(251,191,36,0.3)]";
+                    return "border-amber-700 bg-amber-100 dark:border-amber-500 dark:bg-[#1a1508] shadow-[0_0_12px_rgba(251,191,36,0.3)]";
                 case "en_curso":
-                    return "border-cyan-700 bg-cyan-50 dark:bg-[#0a1a1f] shadow-[0_0_14px_rgba(14,116,144,0.4)]";
+                    return "border-blue-800 bg-blue-200 dark:border-cyan-700 dark:bg-[#0a1a1f] shadow-[0_0_14px_rgba(14,116,144,0.4)]";
                 default:
-                    return "border-cyan-500/70 bg-cyan-50 dark:bg-[#0d1a2a] shadow-[0_0_14px_rgba(34,211,238,0.3)]";
+                    return "border-cyan-700 bg-cyan-100 dark:border-cyan-500/70 dark:bg-[#0d1a2a] shadow-[0_0_14px_rgba(34,211,238,0.3)]";
             }
         }
 
         switch (estadoMostrar) {
             case "aprobada":
-                return "border-emerald-300 bg-emerald-50/80 backdrop-blur-sm dark:border-emerald-500 dark:bg-[#0a1a14]";
+                return "border-green-700 bg-green-100 backdrop-blur-sm dark:border-emerald-500 dark:bg-[#0a1a14]";
             case "regular":
-                return "border-amber-300 bg-amber-50/80 backdrop-blur-sm dark:border-amber-500 dark:bg-[#1a1508]";
+                return "border-amber-600 bg-amber-50 backdrop-blur-sm dark:border-amber-500 dark:bg-[#1a1508]";
             case "en_curso":
-                return "border-cyan-600 bg-cyan-50/90 backdrop-blur-sm dark:border-cyan-700 dark:bg-[#0a1a1f]";
+                return "border-blue-800 bg-blue-100 backdrop-blur-sm dark:border-cyan-700 dark:bg-[#0a1a1f]";
             default:
                 if (isBloqueada) {
-                    return "border-slate-200 bg-slate-200/60 dark:border-slate-600/40 dark:bg-[#0f1520]/80";
+                    return "border-slate-400 bg-slate-100 dark:border-slate-600/40 dark:bg-[#0f1520]/80";
                 }
-                return "border-blue-300 bg-slate-50/80 backdrop-blur-sm dark:border-slate-600/40 dark:bg-[#0f1520]";
+                return "border-slate-500 bg-white backdrop-blur-sm dark:border-slate-600/40 dark:bg-[#0f1520]";
         }
     };
 
@@ -139,18 +139,19 @@ export default function MateriaCard({
             data-codigo={materia.codigo}
             onClick={handleClick}
             className={`
-        relative cursor-pointer select-none rounded-md border px-1.5 py-1
+        relative cursor-pointer select-none rounded-md border-2 px-1.5 py-1
         transition-all duration-300 ease-out
         hover:scale-[1.03] hover:shadow-lg hover:z-50
-        w-full md:rounded-lg md:border-2 md:min-w-[140px] md:max-w-[400px] md:mx-auto md:px-3 md:py-2
+        w-full md:rounded-lg md:border-[3px] md:min-w-[140px] md:max-w-[400px] md:mx-auto md:px-3 md:py-2
         ${getEstilosEstado()}
+        dark:border dark:md:border-2
         ${isAtenuada ? "opacity-20 blur-[2px]" : "opacity-100"}
-        ${isBloqueada ? "opacity-60 grayscale backdrop-blur-sm" : ""}
+        ${isBloqueada ? "opacity-85 dark:opacity-60 grayscale backdrop-blur-sm" : ""}
         ${isDestacada || isSeleccionada ? "z-20 shadow-xl" : "z-0"}
       `}
         >
             <div className="flex flex-col gap-0 h-full">
-                <span className="text-[8px] font-mono text-slate-500 dark:text-slate-400 md:text-[10px]">
+                <span className="text-[8px] font-mono text-slate-600 dark:text-slate-400 md:text-[10px]">
                     {codigoAMostrar}
                 </span>
 
@@ -160,11 +161,11 @@ export default function MateriaCard({
                             {nombreAMostrar} {isBloqueada && (<LockOutlinedIcon fontSize="inherit" className="ml-1 text-slate-400 align-middle" />)}
                         </span>
                         {cantidadRequerida !== null && conteoAprobadas !== undefined ? (
-                            <span className={`mt-0.5 text-[9px] md:text-[10px] ${cumpleCantidad ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500 dark:text-slate-400"}`}>
+                            <span className={`mt-0.5 text-[9px] md:text-[10px] ${cumpleCantidad ? "text-emerald-800 dark:text-emerald-400" : "text-slate-600 dark:text-slate-400"}`}>
                                 {conteoAprobadas}/{cantidadRequerida} aprobadas
                             </span>
                         ) : condicionAMostrar ? (
-                            <span className="mt-0.5 text-[9px] text-slate-500 dark:text-slate-400 md:text-[10px]">
+                            <span className="mt-0.5 text-[9px] text-slate-600 dark:text-slate-400 md:text-[10px]">
                                 Req: {condicionAMostrar}
                             </span>
                         ) : null}
@@ -222,12 +223,12 @@ export default function MateriaCard({
                   ${(isBloqueada || (isOptativa && !optativaDetalles))
                                     ? "cursor-not-allowed border-slate-200 text-slate-400 bg-slate-50 dark:border-slate-800 dark:text-slate-600 dark:bg-transparent opacity-50"
                                     : estadoMostrar === "pendiente"
-                                        ? "border-slate-300 text-slate-500 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                                        ? "border-slate-500 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-transparent dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
                                         : estadoMostrar === "en_curso"
-                                            ? "border-cyan-600 text-cyan-700 hover:bg-cyan-50 dark:border-cyan-500/50 dark:text-cyan-400 dark:hover:bg-cyan-900/30"
+                                            ? "border-blue-700 bg-white text-blue-900 hover:bg-blue-100 dark:border-cyan-500/50 dark:bg-transparent dark:text-cyan-400 dark:hover:bg-cyan-900/30"
                                             : estadoMostrar === "regular"
-                                                ? "border-amber-300 text-amber-600 hover:bg-amber-50 dark:border-amber-600/50 dark:text-amber-400 dark:hover:bg-amber-900/30"
-                                                : "border-emerald-300 text-emerald-600 hover:bg-emerald-50 dark:border-emerald-600/50 dark:text-emerald-400 dark:hover:bg-emerald-900/30"
+                                                ? "border-amber-700 bg-white text-amber-800 hover:bg-amber-100 dark:border-amber-600/50 dark:bg-transparent dark:text-amber-400 dark:hover:bg-amber-900/30"
+                                                : "border-green-700 bg-white text-green-900 hover:bg-green-100 dark:border-emerald-600/50 dark:bg-transparent dark:text-emerald-400 dark:hover:bg-emerald-900/30"
                                 }
                 `}
                             title={isBloqueada ? "Materia bloqueada por correlativas" : `Cambiar a ${ETIQUETAS_ESTADO[SIGUIENTE_ESTADO[estadoMostrar]]}`}

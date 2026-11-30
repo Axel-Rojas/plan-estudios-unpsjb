@@ -64,14 +64,14 @@ export default function Header({
                 </div>
 
                 <div className="text-center">
+                    {carreraSeleccionada && (
+                        <p className="text-[11px] text-slate-400 md:mb-1 md:text-sm">{carreraSeleccionada.sede}</p>
+                    )}
                     <h1 className="text-base font-bold tracking-wide text-slate-800 dark:text-slate-100 md:text-2xl">
                         {carreraSeleccionada
                             ? carreraSeleccionada.nombre.toUpperCase()
                             : "PLAN DE ESTUDIOS"}
                     </h1>
-                    {carreraSeleccionada && (
-                        <p className="text-[11px] text-slate-400 md:mt-1 md:text-sm">{carreraSeleccionada.sede}</p>
-                    )}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-2 md:gap-4">
