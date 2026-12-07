@@ -36,7 +36,8 @@ app/data/
 Toda la base de datos local usa tipado estricto de TypeScript. Al incorporar una nueva `Carrera` o `Materia`, respetá las interfaces definidas en [`app/types.ts`](app/types.ts):
 
 ```typescript
-export type EstadoMateria = "pendiente" | "regular" | "aprobada" | "en_curso";
+export type EstadoMateria = "pendiente" | "en_curso" | "regular" | "aprobada";
+export type EstadoRequisito = "pendiente" | "aprobada";
 
 export interface Materia {
     codigo: string;
