@@ -10,8 +10,9 @@ export interface OptativaPosible {
 }
 
 interface ModalSeleccionOptativaProps {
-    grupo: string;
+    titulo: string;
     optativas: OptativaPosible[];
+    elegidasEnOtrosEspacios: (string | undefined)[];
     estaDesbloqueada: (codigo: string) => boolean;
     onClose: () => void;
     onSelect: (codigo: string) => void;
@@ -19,15 +20,14 @@ interface ModalSeleccionOptativaProps {
 }
 
 export default function ModalSeleccionOptativa({
-    grupo,
+    titulo,
     optativas,
+    elegidasEnOtrosEspacios,
     estaDesbloqueada,
     onClose,
     onSelect,
     optativaActualElegida,
 }: ModalSeleccionOptativaProps) {
-    const titulo = grupo === "optativa1" ? "Optativa I" : "Optativa II";
-
     useEffect(() => {
         document.body.style.overflow = "hidden";
         return () => {
@@ -48,11 +48,12 @@ export default function ModalSeleccionOptativa({
                             Elegir {titulo}
                         </h2>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Selecciona una materia para asignarla como {titulo} en tu plan de estudios.
+                            Elegí una materia para este espacio del plan.
                         </p>
                     </div>
                     <button
                         onClick={onClose}
+                        aria-label="Cerrar selector"
                         className="rounded-lg p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                     >
                         <svg
@@ -85,13 +86,16 @@ export default function ModalSeleccionOptativa({
                     )}
                     {optativas.map((opt) => {
                         const isBloqueada = !estaDesbloqueada(opt.codigo);
+                        const yaElegida = elegidasEnOtrosEspacios.includes(opt.codigo);
                         return (
                             <button
                                 key={opt.codigo}
                                 onClick={() => onSelect(opt.codigo)}
+                                disabled={yaElegida}
                                 className={`flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition-all 
                                     border-slate-200 bg-slate-50 hover:border-cyan-400 hover:bg-cyan-50 active:scale-[0.98]
                                     dark:border-slate-700/50 dark:bg-slate-800/50 dark:hover:border-cyan-500/50 dark:hover:bg-slate-700/50
+                                    disabled:cursor-not-allowed disabled:opacity-60
                                 `}
                             >
                                 <div className="flex w-full items-center justify-between">
@@ -102,7 +106,9 @@ export default function ModalSeleccionOptativa({
                                         {opt.codigo}
                                     </span>
                                 </div>
-                                {opt.correlativas.length > 0 ? (
+                                {yaElegida ? (
+                                    <span className="text-xs text-slate-600 dark:text-slate-400">Ya elegida en otro espacio</span>
+                                ) : opt.correlativas.length > 0 ? (
                                     <span className={`text-xs ${isBloqueada ? "font-medium text-amber-600 dark:text-amber-500/80" : "text-slate-600 dark:text-slate-500"}`}>
                                         Requiere: {opt.correlativas.join(", ")}
                                     </span>

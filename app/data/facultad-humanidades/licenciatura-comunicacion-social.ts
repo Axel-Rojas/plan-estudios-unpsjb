@@ -13,7 +13,7 @@ const licenciaturaComunicacionSocial: Carrera = {
         { codigo: "504", nombre: "Diseño y producción visual", año: 1, cuatrimestre: 2, correlativas: [] },
         { codigo: "505", nombre: "Historia contemporánea", año: 1, cuatrimestre: 2, correlativas: [] },
         { codigo: "506", nombre: "Sociología", año: 1, cuatrimestre: 0, correlativas: [] }, // Anual
-        { codigo: "Electiva 1", nombre: "Electiva 1", año: 1, cuatrimestre: 1, correlativas: [] }, // Cuatrimestral - no especifica cual
+        { codigo: "Electiva 1", nombre: "Electiva 1", año: 1, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" }, // Cuatrimestral - no especifica cual
 
         // SEGUNDO AÑO
         { codigo: "507", nombre: "Comunicación audiovisual I", año: 2, cuatrimestre: 1, correlativas: ["504"] },
@@ -22,7 +22,7 @@ const licenciaturaComunicacionSocial: Carrera = {
         { codigo: "510", nombre: "Diseño y producción multimedial", año: 2, cuatrimestre: 2, correlativas: ["503", "504"] },
         { codigo: "511", nombre: "Análisis del discurso", año: 2, cuatrimestre: 1, correlativas: ["502"] },
         { codigo: "512", nombre: "Psicología social de la comunicación", año: 2, cuatrimestre: 2, correlativas: [] },
-        { codigo: "Electiva 2", nombre: "Electiva 2", año: 2, cuatrimestre: 1, correlativas: [] }, // Cuatrimestral - no especifica cual
+        { codigo: "Electiva 2", nombre: "Electiva 2", año: 2, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" }, // Cuatrimestral - no especifica cual
 
         // TERCER AÑO
         { codigo: "513", nombre: "Comunicación audiovisual II", año: 3, cuatrimestre: 2, correlativas: ["507"] },
@@ -31,7 +31,7 @@ const licenciaturaComunicacionSocial: Carrera = {
         { codigo: "516", nombre: "Teorías de la comunicación II", año: 3, cuatrimestre: 1, correlativas: ["508"] },
         { codigo: "517", nombre: "Comunicación publicitaria", año: 3, cuatrimestre: 1, correlativas: ["510", "511"] },
         { codigo: "518", nombre: "Historia regional y argentina", año: 3, cuatrimestre: 1, correlativas: ["506"] },
-        { codigo: "Electiva 3", nombre: "Electiva 3", año: 3, cuatrimestre: 1, correlativas: [] }, // Cuatrimestral - no especifica cual
+        { codigo: "Electiva 3", nombre: "Electiva 3", año: 3, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" }, // Cuatrimestral - no especifica cual
 
         // CUARTO AÑO
         { codigo: "519", nombre: "Imagen y estética contemporáneas", año: 4, cuatrimestre: 2, correlativas: ["513"] },
@@ -47,12 +47,12 @@ const licenciaturaComunicacionSocial: Carrera = {
         { codigo: "527", nombre: "Taller de tesis", año: 5, cuatrimestre: 1, correlativas: ["521", "522"] },
 
         // MATERIAS ELECTIVAS (Las pueden cursar en cualquier momento, pero son parte del plan)
-        { codigo: "528", nombre: "Taller de periodismo (Electiva)", año: 0, cuatrimestre: 1, correlativas: [] },
-        { codigo: "529", nombre: "Análisis de la Información (Electiva)", año: 0, cuatrimestre: 1, correlativas: [] },
-        { codigo: "530", nombre: "Periodismo Digital (Electiva)", año: 0, cuatrimestre: 2, correlativas: [] },
-        { codigo: "531", nombre: "Comunicación de las organizaciones (Electiva)", año: 0, cuatrimestre: 1, correlativas: [] },
-        { codigo: "532", nombre: "Diseño y gestión de proyectos (Electiva)", año: 0, cuatrimestre: 1, correlativas: [] },
-        { codigo: "533", nombre: "Comunicaciones integradas (Electiva)", año: 0, cuatrimestre: 2, correlativas: [] },
+        { codigo: "528", nombre: "Taller de periodismo", año: 0, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
+        { codigo: "529", nombre: "Análisis de la Información", año: 0, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
+        { codigo: "530", nombre: "Periodismo Digital", año: 0, cuatrimestre: 2, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
+        { codigo: "531", nombre: "Comunicación de las organizaciones", año: 0, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
+        { codigo: "532", nombre: "Diseño y gestión de proyectos", año: 0, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
+        { codigo: "533", nombre: "Comunicaciones integradas", año: 0, cuatrimestre: 2, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
     ],
     requisitos: [
         { codigo: "IDIOMA", nombre: "Taller de idioma: Aprobar un examen de idioma extranjero (inglés o portugués)." },

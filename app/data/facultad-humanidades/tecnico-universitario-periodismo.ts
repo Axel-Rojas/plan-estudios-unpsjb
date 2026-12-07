@@ -1,7 +1,7 @@
 import { Carrera } from "../../types";
 
 const tecnicoUniversitarioPeriodismo: Carrera = {
-    nombre: "Técnicatura en Periodismo",
+    nombre: "Tecnicatura en Periodismo",
     facultad: "Facultad de Humanidades",
     sede: "Sede Comodoro Rivadavia",
     plan: "-",

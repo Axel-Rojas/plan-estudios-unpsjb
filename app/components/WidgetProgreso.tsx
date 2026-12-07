@@ -62,7 +62,7 @@ export default function WidgetProgreso({ carrera, getEstado, getOptativaElegida 
         const estadoDeItem = (m: Materia): EstadoMateria => {
             if (m.esOptativa && m.grupoOptativa) {
                 const elegida = getOptativaElegida?.(m.codigo);
-                return elegida ? getEstado(elegida) : "pendiente";
+                return getEstado(elegida ?? m.codigo);
             }
             return getEstado(m.codigo);
         };

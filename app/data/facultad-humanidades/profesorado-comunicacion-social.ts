@@ -14,7 +14,7 @@ const profesoradoComunicacionSocial: Carrera = {
         { codigo: "405", nombre: "Historia contemporánea", año: 1, cuatrimestre: 2, correlativas: [] },
         { codigo: "406", nombre: "Sociología", año: 1, cuatrimestre: 0, correlativas: [] }, // Anual
         { codigo: "407", nombre: "Pedagogía", año: 1, cuatrimestre: 1, correlativas: [] },
-        { codigo: "Electiva 1", nombre: "Electiva 1", año: 1, cuatrimestre: 1, correlativas: [] }, // Cuatrimestral - no especifica cual
+        { codigo: "Electiva 1", nombre: "Electiva 1", año: 1, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" }, // Cuatrimestral - no especifica cual
 
         // SEGUNDO AÑO
         { codigo: "408", nombre: "Teorías de la comunicación I", año: 2, cuatrimestre: 1, correlativas: ["401"] },
@@ -24,7 +24,7 @@ const profesoradoComunicacionSocial: Carrera = {
         { codigo: "412", nombre: "Didáctica General", año: 2, cuatrimestre: 1, correlativas: ["407"] },
         { codigo: "413", nombre: "Psicología evolutiva", año: 2, cuatrimestre: 1, correlativas: ["407"] },
         { codigo: "414", nombre: "Tecnología Educativa", año: 2, cuatrimestre: 2, correlativas: ["412"] },
-        { codigo: "Electiva 2", nombre: "Electiva 2", año: 2, cuatrimestre: 1, correlativas: [] }, // Cuatrimestral - no especifica cual
+        { codigo: "Electiva 2", nombre: "Electiva 2", año: 2, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" }, // Cuatrimestral - no especifica cual
 
         // TERCER AÑO
         { codigo: "415", nombre: "Comunicación de las organizaciones", año: 3, cuatrimestre: 2, correlativas: [] },
@@ -43,14 +43,14 @@ const profesoradoComunicacionSocial: Carrera = {
         { codigo: "426", nombre: "Comunicación, tecnología y cultura", año: 4, cuatrimestre: 1, correlativas: ["408"] },
         { codigo: "427", nombre: "Comunicación publicitaria", año: 4, cuatrimestre: 1, correlativas: ["410", "411"] },
         { codigo: "428", nombre: "Práctica profesional docente", año: 4, cuatrimestre: 0, correlativas: ["422"] }, // Anual
-        { codigo: "Electiva 3", nombre: "Electiva 3", año: 4, cuatrimestre: 1, correlativas: [] }, // Cuatrimestral - no especifica cual
+        { codigo: "Electiva 3", nombre: "Electiva 3", año: 4, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" }, // Cuatrimestral - no especifica cual
 
         // MATERIAS ELECTIVAS (Las pueden cursar en cualquier momento, pero son parte del plan)
-        { codigo: "429", nombre: "Periodismo digital (Electiva)", año: 0, cuatrimestre: 2, correlativas: [] },
-        { codigo: "430", nombre: "Diseño y gestión de proyectos (Electiva)", año: 0, cuatrimestre: 1, correlativas: [] },
-        { codigo: "431", nombre: "Comunicaciones integradas (Electiva)", año: 0, cuatrimestre: 2, correlativas: [] },
-        { codigo: "432", nombre: "Psicología Social de las Comunicaciones (Electiva)", año: 0, cuatrimestre: 2, correlativas: [] },
-        { codigo: "433", nombre: "Teorías de la comunicación II (Electiva)", año: 0, cuatrimestre: 1, correlativas: [] },
+        { codigo: "429", nombre: "Periodismo digital", año: 0, cuatrimestre: 2, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
+        { codigo: "430", nombre: "Diseño y gestión de proyectos", año: 0, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
+        { codigo: "431", nombre: "Comunicaciones integradas", año: 0, cuatrimestre: 2, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
+        { codigo: "432", nombre: "Psicología Social de las Comunicaciones", año: 0, cuatrimestre: 2, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
+        { codigo: "433", nombre: "Teorías de la comunicación II", año: 0, cuatrimestre: 1, correlativas: [], esOptativa: true, grupoOptativa: "electivas" },
     ],
     requisitos: [
         { codigo: "IDIOMA", nombre: "Taller de idioma: Aprobar un examen de idioma extranjero (inglés o portugués)." },

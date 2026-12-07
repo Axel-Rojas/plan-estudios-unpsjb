@@ -82,6 +82,9 @@ export function formatearTextoProgreso(
                 agregarMateria(elegida, materia);
                 continue;
             }
+            if (getEstado(materia.codigo) !== "pendiente") {
+                agregarMateria(materia);
+            }
             const opciones = opcionesPorGrupo.get(materia.grupoOptativa) ?? [];
             const condiciones = describirCondicion(materia.condicion);
             lineasPorEstado.pendiente.push(

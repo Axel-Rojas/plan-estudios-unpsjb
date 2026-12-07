@@ -34,7 +34,7 @@ export interface MateriaCardProps {
     optativasPosibles?: OptativaPosible[];
     getEstadoInfo?: (codigo: string) => EstadoMateria;
     getOptativaElegida?: (slotCodigo: string) => string | undefined;
-    onAbrirModalOptativa?: (slotCodigo: string, grupo: string, optativas: OptativaPosible[]) => void;
+    onAbrirModalOptativa?: (slotCodigo: string, optativas: OptativaPosible[]) => void;
     conteoAprobadas?: number;
 }
 
@@ -176,12 +176,12 @@ export default function MateriaCard({
                             onClick={(e) => {
                                 e.stopPropagation();
                                 if (onAbrirModalOptativa && materia.grupoOptativa && optativasPosibles) {
-                                    onAbrirModalOptativa(materia.codigo, materia.grupoOptativa, optativasPosibles);
+                                    onAbrirModalOptativa(materia.codigo, optativasPosibles);
                                 }
                             }}
                             className="cursor-pointer rounded-lg border border-cyan-500/50 bg-cyan-50 px-3 py-1.5 text-xs font-medium normal-case tracking-normal text-cyan-700 shadow-sm transition-colors hover:bg-cyan-100 active:scale-95 dark:bg-cyan-950/30 dark:text-cyan-400 dark:hover:bg-cyan-900/40 dark:hover:text-cyan-300"
                         >
-                            Elegir Optativa
+                            {materia.nombre.startsWith("Electiva") ? "Elegir electiva" : "Elegir optativa"}
                         </button>
                     </div>
                 )}
@@ -198,7 +198,7 @@ export default function MateriaCard({
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     if (onAbrirModalOptativa && materia.grupoOptativa && optativasPosibles) {
-                                        onAbrirModalOptativa(materia.codigo, materia.grupoOptativa, optativasPosibles);
+                                        onAbrirModalOptativa(materia.codigo, optativasPosibles);
                                     }
                                 }}
                                 className={`flex cursor-pointer items-center justify-center rounded px-1.5 py-0.5 text-[10px] font-serif font-bold italic

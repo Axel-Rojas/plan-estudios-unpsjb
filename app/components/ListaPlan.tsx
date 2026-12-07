@@ -49,7 +49,7 @@ export default function ListaPlan({
     getOptativaElegida,
     setOptativaElegida,
 }: ListaPlanProps) {
-    const [modalOptativa, setModalOptativa] = useState<{ slotCodigo: string; grupo: string; optativasPosibles: Materia[] } | null>(null);
+    const [modalOptativa, setModalOptativa] = useState<{ slotCodigo: string; titulo: string; optativasPosibles: Materia[] } | null>(null);
 
     const materiasVisibles = useMemo(() => {
         const visibles = obtenerMateriasVisibles(materias);
@@ -123,6 +123,8 @@ export default function ListaPlan({
 
                                                 const nombreAMostrar = optativaDetalles ? optativaDetalles.nombre : materia.nombre;
                                                 const codigoAMostrar = optativaDetalles ? optativaDetalles.codigo : materia.codigo;
+                                                const mostrarCodigo = codigoAMostrar !== nombreAMostrar;
+                                                const tipoOptativa = materia.nombre.startsWith("Electiva") ? "electiva" : "optativa";
                                                 const condicionAMostrar = optativaDetalles && optativaDetalles.correlativas.length > 0
                                                     ? optativaDetalles.correlativas.join(", ")
                                                     : materia.condicion || (materia.correlativas && materia.correlativas.length > 0 ? materia.correlativas.join(", ") : undefined);
@@ -144,7 +146,7 @@ export default function ListaPlan({
                                                             {lblCuatri}
                                                         </td>
                                                         <td className="hidden whitespace-nowrap px-4 py-3 font-mono text-xs lg:table-cell">
-                                                            {codigoAMostrar}
+                                                            {mostrarCodigo ? codigoAMostrar : ""}
                                                         </td>
                                                         <td className="px-3 py-3 font-medium text-slate-800 lg:px-4 dark:text-slate-200">
                                                             <div className={`flex items-start gap-1.5 ${isOptativa && !optativaDetalles ? "italic text-slate-500 dark:text-slate-400" : ""}`}>
@@ -153,7 +155,7 @@ export default function ListaPlan({
                                                             </div>
                                                             <div className="mt-1 space-y-1 text-xs text-slate-500 lg:hidden dark:text-slate-400">
                                                                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                                                    <span className="min-w-0 wrap-anywhere font-mono">{codigoAMostrar}</span>
+                                                                    {mostrarCodigo && <span className="min-w-0 wrap-anywhere font-mono">{codigoAMostrar}</span>}
                                                                     <span>{lblCuatri === "A" ? "Anual" : lblCuatri}</span>
                                                                     <span className={`font-semibold ${COLORES_ESTADO_TEXTO[estadoMostrar]}`}>
                                                                         {ETIQUETAS_ESTADO[estadoMostrar]}
@@ -178,13 +180,13 @@ export default function ListaPlan({
                                                                             if (materia.grupoOptativa) {
                                                                                 setModalOptativa({
                                                                                     slotCodigo: materia.codigo,
-                                                                                    grupo: materia.grupoOptativa,
+                                                                                    titulo: materia.nombre,
                                                                                     optativasPosibles: optativasPosibles
                                                                                 });
                                                                             }
                                                                         }}
                                                                         className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 lg:size-9 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
-                                                                        title={optativaDetalles ? "Cambiar optativa" : "Elegir optativa"}
+                                                                        title={`${optativaDetalles ? "Cambiar" : "Elegir"} ${tipoOptativa}`}
                                                                     >
                                                                         <SettingsOutlinedIcon fontSize="small" />
                                                                     </button>
@@ -229,8 +231,9 @@ export default function ListaPlan({
 
             {modalOptativa && (
                 <ModalSeleccionOptativa
-                    grupo={modalOptativa.grupo}
+                    titulo={modalOptativa.titulo}
                     optativas={modalOptativa.optativasPosibles}
+                    elegidasEnOtrosEspacios={materiasVisibles.filter(m => m.codigo !== modalOptativa.slotCodigo).map(m => getOptativaElegida(m.codigo))}
                     estaDesbloqueada={estaDesbloqueada}
                     onClose={() => setModalOptativa(null)}
                     onSelect={(codigo) => {

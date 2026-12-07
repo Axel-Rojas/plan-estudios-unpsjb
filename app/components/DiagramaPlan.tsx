@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback, useMemo } from "react";
 import MateriaCard from "./MateriaCard";
-import ModalSeleccionOptativa from "./ModalSeleccionOptativa";
+import ModalSeleccionOptativa, { type OptativaPosible } from "./ModalSeleccionOptativa";
 import { Materia, EstadoMateria } from "../types";
 import {
     obtenerMateriasVisibles,
@@ -35,7 +35,7 @@ export default function DiagramaPlan({
     const refContenedor = useRef<HTMLDivElement>(null);
     const refsTarjetas = useRef<Map<string, HTMLDivElement>>(new Map());
     const [materiaSeleccionada, setMateriaSeleccionada] = useState<string | null>(null);
-    const [modalOptativa, setModalOptativa] = useState<{ slotCodigo: string; grupo: string; optativasPosibles: any[] } | null>(null);
+    const [modalOptativa, setModalOptativa] = useState<{ slotCodigo: string; titulo: string; optativasPosibles: OptativaPosible[] } | null>(null);
     const [flechas, setFlechas] = useState<
         { x1: number; y1: number; x2: number; y2: number; from: string; to: string }[]
     >([]);
@@ -271,7 +271,7 @@ export default function DiagramaPlan({
                                             optativasPosibles={optativasPosibles}
                                             getEstadoInfo={getEstado}
                                             getOptativaElegida={getOptativaElegida}
-                                            onAbrirModalOptativa={(slotCodigo, grupo, opts) => setModalOptativa({ slotCodigo, grupo, optativasPosibles: opts })}
+                                            onAbrirModalOptativa={(slotCodigo, opts) => setModalOptativa({ slotCodigo, titulo: materia.nombre, optativasPosibles: opts })}
                                             conteoAprobadas={conteoAprobadas}
                                         />
                                     );
@@ -284,8 +284,9 @@ export default function DiagramaPlan({
 
             {modalOptativa && (
                 <ModalSeleccionOptativa
-                    grupo={modalOptativa.grupo}
+                    titulo={modalOptativa.titulo}
                     optativas={modalOptativa.optativasPosibles}
+                    elegidasEnOtrosEspacios={materiasVisibles.filter(m => m.codigo !== modalOptativa.slotCodigo).map(m => getOptativaElegida(m.codigo))}
                     estaDesbloqueada={estaDesbloqueada}
                     onClose={() => setModalOptativa(null)}
                     onSelect={(codigo) => {

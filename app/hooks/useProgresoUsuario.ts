@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { EstadoMateria, Materia, Carrera } from "../types";
 import { contarMateriasAprobadas, obtenerCorrelativasPendientes, parsearCantidadRequerida } from "../lib/diagrama";
+import tecnicoUniversitarioPeriodismo from "../data/facultad-humanidades/tecnico-universitario-periodismo";
 
 interface ProgresoUsuario {
     carreraId: string | null;
@@ -12,6 +13,31 @@ interface ProgresoUsuario {
 }
 
 export const STORAGE_KEY = "plan-estudios-progress";
+
+function migrarNombrePeriodismo(progreso: ProgresoUsuario): ProgresoUsuario {
+    // El nombre de la carrera también identifica su progreso en el navegador.
+    const nombreAnterior = "Técnicatura en Periodismo";
+    const nombreActual = tecnicoUniversitarioPeriodismo.nombre;
+    const prefijoAnterior = `${nombreAnterior}:`;
+
+    function renombrarClaves<T>(estados: Record<string, T>): Record<string, T> {
+        const resultado = { ...estados };
+        for (const [clave, valor] of Object.entries(estados)) {
+            if (!clave.startsWith(prefijoAnterior)) continue;
+            const claveNueva = `${nombreActual}:${clave.slice(prefijoAnterior.length)}`;
+            if (!Object.hasOwn(resultado, claveNueva)) resultado[claveNueva] = valor;
+            delete resultado[clave];
+        }
+        return resultado;
+    }
+
+    return {
+        ...progreso,
+        carreraId: progreso.carreraId === nombreAnterior ? nombreActual : progreso.carreraId,
+        materias: renombrarClaves(progreso.materias),
+        optativas: renombrarClaves(progreso.optativas),
+    };
+}
 
 /**
  * Migra el formato antiguo (keys sin namespace) al nuevo formato (carrera:codigo).
@@ -55,12 +81,11 @@ function cargarProgreso(): ProgresoUsuario {
         const guardado = localStorage.getItem(STORAGE_KEY);
         if (guardado) {
             const parsed = JSON.parse(guardado);
-            let progreso: ProgresoUsuario = {
+            const progreso: ProgresoUsuario = {
                 ...parsed,
                 optativas: parsed.optativas || {},
             };
-            progreso = migrarProgresoV1(progreso);
-            return progreso;
+            return migrarNombrePeriodismo(migrarProgresoV1(progreso));
         }
     } catch { }
     return { carreraId: null, facultad: null, materias: {}, optativas: {} };
@@ -180,18 +205,29 @@ export function useProgresoUsuario(
             if (!carreraActual) return;
             actualizarProgreso((prev) => {
                 const nuevasOptativas = { ...prev.optativas };
-                const key = `${carreraActual}:${slotCodigo}`;
-                
-                if (codigoMateria === "") {
+                const prefijo = `${carreraActual}:`;
+                const key = `${prefijo}${slotCodigo}`;
+
+                if (!codigoMateria) {
                     delete nuevasOptativas[key];
-                } else {
-                    nuevasOptativas[key] = codigoMateria;
+                    return { ...prev, optativas: nuevasOptativas };
                 }
 
-                return {
-                    ...prev,
-                    optativas: nuevasOptativas,
-                };
+                const yaElegida = Object.entries(prev.optativas).some(([clave, codigo]) =>
+                    clave !== key && clave.startsWith(prefijo) && codigo === codigoMateria
+                );
+                if (yaElegida) return prev;
+
+                nuevasOptativas[key] = codigoMateria;
+                const estadoAnterior = prev.materias[key];
+                if (!estadoAnterior) return { ...prev, optativas: nuevasOptativas };
+
+                // Los planes antiguos permitían guardar el estado del espacio sin elegir materia.
+                const materias = { ...prev.materias };
+                const claveElegida = `${prefijo}${codigoMateria}`;
+                materias[claveElegida] ??= estadoAnterior;
+                delete materias[key];
+                return { ...prev, materias, optativas: nuevasOptativas };
             });
         },
         [actualizarProgreso, carreraActual]
