@@ -1,5 +1,7 @@
 "use client";
 
+import { BOTON_PRINCIPAL } from "../lib/estilosBoton";
+
 import { useState } from "react";
 import Image from "next/image";
 import type { Carrera } from "../types";
@@ -31,7 +33,7 @@ export default function ModalBienvenida({
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm dark:bg-black/70">
-            <div className="w-full max-w-md rounded-2xl border border-slate-300 bg-white p-8 shadow-2xl dark:border-slate-600/50 dark:bg-[#0d1424]">
+            <div className="w-full max-w-md rounded-2xl border border-slate-300 bg-white p-8 shadow-2xl dark:border-neutral-800 dark:bg-black">
                 <div className="mb-8 text-center">
                     <div className="mx-auto mb-4 flex h-32 w-32 items-center justify-center drop-shadow-sm dark:drop-shadow-lg">
                         <Image
@@ -93,9 +95,7 @@ export default function ModalBienvenida({
                 <button
                     onClick={handleContinuar}
                     disabled={!nombreCarreraSeleccionada}
-                    className="w-full rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2.5 text-sm font-semibold 
-            text-white transition-all hover:from-cyan-400 hover:to-blue-500 hover:shadow-lg hover:shadow-cyan-500/25
-            disabled:cursor-not-allowed disabled:opacity-50"
+                    className={BOTON_PRINCIPAL + " w-full"}
                 >
                     Comenzar
                 </button>

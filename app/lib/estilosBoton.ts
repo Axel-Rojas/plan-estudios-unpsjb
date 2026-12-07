@@ -1,0 +1,7 @@
+export const BOTON_PRINCIPAL = "min-h-11 cursor-pointer rounded-lg border border-transparent bg-cyan-700 px-4 text-sm font-semibold text-white transition-colors enabled:hover:bg-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-cyan-800 dark:text-cyan-50 dark:enabled:hover:bg-cyan-700";
+
+export const BOTON_ANTERIOR = "inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors enabled:hover:bg-slate-100 disabled:opacity-30 md:px-6 md:py-3 md:text-sm dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300 dark:enabled:hover:bg-slate-800";
+
+export const BOTON_BORRAR_PROGRESO = "flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50/60 px-3 text-center text-sm font-semibold text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-400 dark:hover:bg-red-950/60";
+
+export const BOTON_COPIAR = "inline-flex min-h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 px-1.5 text-xs leading-none font-medium whitespace-nowrap text-slate-600 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-neutral-700 dark:text-slate-300 dark:hover:text-white";

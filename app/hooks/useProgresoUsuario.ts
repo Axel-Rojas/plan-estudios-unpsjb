@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { EstadoMateria, Materia, Carrera } from "../types";
-import { parsearCantidadRequerida } from "../lib/diagrama";
+import { contarMateriasAprobadas, obtenerCorrelativasPendientes, parsearCantidadRequerida } from "../lib/diagrama";
 
 interface ProgresoUsuario {
     carreraId: string | null;
@@ -230,25 +230,17 @@ export function useProgresoUsuario(
                 }
             }
 
-            if (correlativasAevaluar.length > 0) {
-                const todasDesbloqueadas = correlativasAevaluar.every((cod) => {
-                    const estado = progreso.materias[`${carreraActual}:${cod}`] || "pendiente";
-                    return estado === "aprobada" || estado === "regular";
-                });
-                if (!todasDesbloqueadas) return false;
-            }
+            if (obtenerCorrelativasPendientes(correlativasAevaluar, getEstado).length > 0) return false;
 
             const requeridas = parsearCantidadRequerida(materia.condicion);
             if (requeridas !== null) {
-                const aprobadas = materias.filter(
-                    (m) => progreso.materias[`${carreraActual}:${m.codigo}`] === "aprobada"
-                ).length;
+                const aprobadas = contarMateriasAprobadas(materias, getEstado);
                 if (aprobadas < requeridas) return false;
             }
 
             return true;
         },
-        [progreso.materias, progreso.optativas, carreraActual]
+        [getEstado, progreso.optativas, carreraActual]
     );
 
     const isPrimeraVez = progreso.carreraId === null;

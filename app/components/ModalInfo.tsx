@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
+import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import { getContributors } from "../actions";
+import { BOTON_ANTERIOR, BOTON_COPIAR, BOTON_PRINCIPAL } from "../lib/estilosBoton";
+
+const CLASE_CERRAR = "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800";
+const CORREO_CONTACTO = "axelkevinagustinrojas@gmail.com";
+const CORREO_COPIADO = "¡Copiado al portapapeles!";
 
 interface ModalInfoProps {
     isOpen: boolean;
@@ -28,6 +36,7 @@ export function ConfirmarBorradoModal({ isOpen, onClose, onConfirm }: ModalConfi
     }, [isOpen]);
 
     const handleClose = () => {
+        dialogRef.current?.close();
         onClose();
     };
 
@@ -42,13 +51,14 @@ export function ConfirmarBorradoModal({ isOpen, onClose, onConfirm }: ModalConfi
     return (
         <dialog
             ref={dialogRef}
+            aria-labelledby="confirmar-borrado-titulo"
             onCancel={handleClose}
             onClick={handleBackdropClick}
-            className="backdrop:bg-black/60 backdrop:backdrop-blur-sm m-auto max-w-[90vw] w-full md:max-w-md rounded-xl md:rounded-2xl border border-slate-200 bg-white shadow-2xl open:animate-in open:zoom-in-95 open:fade-in-0 dark:border-slate-800 dark:bg-slate-900"
+            className="backdrop:bg-black/60 backdrop:backdrop-blur-sm m-auto max-w-[90vw] w-full md:max-w-md rounded-xl md:rounded-2xl border border-slate-200 bg-white shadow-2xl open:animate-in open:zoom-in-95 open:fade-in-0 dark:border-neutral-800 dark:bg-black"
         >
             <div className="flex flex-col gap-5 p-6 text-slate-700 dark:text-slate-200">
                 <div className="flex flex-col items-center gap-3 text-center">
-                    <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                    <h2 id="confirmar-borrado-titulo" className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                         ¿Borrar todos los datos?
                     </h2>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -79,7 +89,7 @@ export function ConfirmarBorradoModal({ isOpen, onClose, onConfirm }: ModalConfi
 
 export function ContactModal({ isOpen, onClose }: ModalInfoProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
-    const [copied, setCopied] = useState(false);
+    const [mensajeCopia, setMensajeCopia] = useState("");
 
     useEffect(() => {
         const dialog = dialogRef.current;
@@ -93,6 +103,7 @@ export function ContactModal({ isOpen, onClose }: ModalInfoProps) {
     }, [isOpen]);
 
     const handleClose = () => {
+        dialogRef.current?.close();
         onClose();
     };
 
@@ -102,44 +113,51 @@ export function ContactModal({ isOpen, onClose }: ModalInfoProps) {
         }
     };
 
+    async function copiarCorreo() {
+        try {
+            await navigator.clipboard.writeText(CORREO_CONTACTO);
+            setMensajeCopia(CORREO_COPIADO);
+        } catch {
+            setMensajeCopia("No se pudo copiar el correo");
+        }
+        setTimeout(() => setMensajeCopia(""), 2000);
+    }
+
     if (!isOpen) return null;
 
     return (
         <dialog
             ref={dialogRef}
+            aria-labelledby="contacto-titulo"
             onCancel={handleClose}
             onClick={handleBackdropClick}
-            className="backdrop:bg-black/60 backdrop:backdrop-blur-sm m-auto max-w-[90vw] w-full md:max-w-md rounded-xl md:rounded-2xl border border-slate-200 bg-white shadow-2xl open:animate-in open:zoom-in-95 open:fade-in-0 dark:border-slate-800 dark:bg-slate-900"
+            className="backdrop:bg-black/60 backdrop:backdrop-blur-sm m-auto max-w-[90vw] w-full md:max-w-md rounded-xl md:rounded-2xl border border-slate-200 bg-white shadow-2xl open:animate-in open:zoom-in-95 open:fade-in-0 dark:border-neutral-800 dark:bg-black"
         >
             <div className="flex flex-col gap-6 p-6 text-slate-700 dark:text-slate-200">
-                <div className="flex flex-col items-center border-b border-slate-200 pb-4 dark:border-slate-700/50">
-                    <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                <div className="flex items-center justify-between gap-2">
+                    <h2 id="contacto-titulo" className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                         Contacto
                     </h2>
+                    <button type="button" onClick={handleClose} aria-label="Cerrar contacto" className={CLASE_CERRAR}>
+                        <CloseOutlinedIcon fontSize="small" />
+                    </button>
                 </div>
 
                 <div className="flex flex-col items-center gap-5 text-sm text-center">
                     <h3 className="font-semibold text-slate-800 dark:text-slate-200">¿Encontraste un error o tenés sugerencias?</h3>
                     <p className="text-slate-600 dark:text-slate-400">Podés reportar problemas o sugerir mejoras enviando un mail.</p>
                     <button
-                        onClick={() => {
-                            navigator.clipboard.writeText("axelkevinagustinrojas@gmail.com");
-                            setCopied(true);
-                            setTimeout(() => setCopied(false), 2000);
-                        }}
-                        className="mt-2 flex w-fit cursor-pointer items-center gap-2 rounded-md bg-cyan-100 px-4 py-2 font-medium text-cyan-700 transition-colors hover:bg-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-400 dark:hover:bg-cyan-500/20"
+                        type="button"
+                        title="Copiar correo electrónico"
+                        onClick={copiarCorreo}
+                        className={`${BOTON_COPIAR} mt-2`}
                     >
-                        {copied ? (
-                            <>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                ¡Copiado al portapapeles!
-                            </>
+                        {mensajeCopia === CORREO_COPIADO ? (
+                            <CheckOutlinedIcon className="size-3! shrink-0 text-emerald-700 dark:text-emerald-400" />
                         ) : (
-                            <>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg>
-                                axelkevinagustinrojas@gmail.com
-                            </>
+                            <ContentCopyOutlinedIcon className="size-3! shrink-0" />
                         )}
+                        <span aria-live="polite">{mensajeCopia || CORREO_CONTACTO}</span>
                     </button>
                 </div>
             </div>
@@ -175,6 +193,7 @@ export function CodeModal({ isOpen, onClose }: ModalInfoProps) {
     }, [isOpen]);
 
     const handleClose = () => {
+        dialogRef.current?.close();
         onClose();
     };
 
@@ -189,14 +208,18 @@ export function CodeModal({ isOpen, onClose }: ModalInfoProps) {
     return (
         <dialog
             ref={dialogRef}
+            aria-labelledby="codigo-titulo"
             onCancel={handleClose}
             onClick={handleBackdropClick}
-            className="backdrop:bg-black/60 backdrop:backdrop-blur-sm m-auto max-w-[90vw] w-full md:max-w-md rounded-xl md:rounded-2xl border border-slate-200 bg-white shadow-2xl open:animate-in open:zoom-in-95 open:fade-in-0 dark:border-slate-800 dark:bg-slate-900"
+            className="backdrop:bg-black/60 backdrop:backdrop-blur-sm m-auto max-w-[90vw] w-full md:max-w-md rounded-xl md:rounded-2xl border border-slate-200 bg-white shadow-2xl open:animate-in open:zoom-in-95 open:fade-in-0 dark:border-neutral-800 dark:bg-black"
         >
             <div className="flex flex-col gap-2 p-6 text-slate-800 dark:text-slate-200">
-                <h2 className="text-lg font-bold text-slate-900 flex justify-center items-center dark:text-slate-100">
-                    Código Abierto
-                </h2>
+                <div className="flex items-center justify-between gap-2">
+                    <h2 id="codigo-titulo" className="text-lg font-bold text-slate-900 dark:text-slate-100">Código Abierto</h2>
+                    <button type="button" onClick={handleClose} aria-label="Cerrar código abierto" className={CLASE_CERRAR}>
+                        <CloseOutlinedIcon fontSize="small" />
+                    </button>
+                </div>
 
 
                 <div className="flex flex-col gap-5 text-sm">
@@ -212,7 +235,7 @@ export function CodeModal({ isOpen, onClose }: ModalInfoProps) {
                             Ver Repositorio
                         </a>
                     </div>
-                    <div className="flex flex-col items-center gap-3 border-t border-slate-100 pt-4 dark:border-slate-800/50">
+                    <div className="flex flex-col items-center gap-3">
                         <p className="font-semibold text-slate-700 dark:text-slate-300">Colaboradores</p>
                         <div className="flex flex-wrap justify-center gap-6">
                             {isLoading ? (
@@ -272,7 +295,7 @@ export function InstructionsModal({ isOpen, onClose }: ModalInfoProps) {
         },
         {
             title: "Privacidad y más",
-            description: "La aplicación no almacena información en servidores; todo se guarda en tu dispositivo. En el encabezado también tenés acceso al código fuente y al contacto para sugerencias o reportar problemas.",
+            description: "La aplicación no almacena información en servidores; el progreso se guarda en tu dispositivo. En el encabezado tenés acceso al código fuente y al contacto para sugerencias o reportar problemas.",
             image: "/privacidad.png",
         },
     ];
@@ -290,6 +313,7 @@ export function InstructionsModal({ isOpen, onClose }: ModalInfoProps) {
     }, [isOpen]);
 
     const handleClose = () => {
+        dialogRef.current?.close();
         onClose();
     };
 
@@ -306,9 +330,9 @@ export function InstructionsModal({ isOpen, onClose }: ModalInfoProps) {
             ref={dialogRef}
             onCancel={handleClose}
             onClick={handleBackdropClick}
-            className="backdrop:bg-black/80 backdrop:backdrop-blur-sm m-auto max-w-[95vw] w-full md:max-w-[720px] max-h-[90vh] md:max-h-none rounded-[1.5rem] md:rounded-[2rem] border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 shadow-[0_30px_80px_rgba(0,0,0,0.65)] open:animate-in open:zoom-in-95 open:fade-in-0 flex flex-col"
+            className="backdrop:bg-black/80 backdrop:backdrop-blur-sm m-auto max-w-[95vw] w-full md:max-w-[720px] max-h-[90vh] md:max-h-none rounded-[1.5rem] md:rounded-[2rem] border border-slate-200 bg-white dark:border-neutral-800 dark:bg-black shadow-[0_30px_80px_rgba(0,0,0,0.65)] open:animate-in open:zoom-in-95 open:fade-in-0 flex flex-col"
         >
-            <div className="flex flex-col md:aspect-[5/4] md:min-h-[450px] overflow-hidden rounded-[1.25rem] md:rounded-[1.75rem] bg-white dark:bg-slate-900 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col md:aspect-[5/4] md:min-h-[450px] overflow-hidden rounded-[1.25rem] md:rounded-[1.75rem] text-slate-800 dark:text-white border border-slate-200 dark:border-neutral-800">
                 <div className="relative h-48 sm:h-64 md:h-[55%] shrink-0 overflow-hidden bg-gradient-to-br from-slate-100 via-white to-slate-200 dark:from-slate-900 dark:via-slate-800 dark:to-slate-950">
                     <Image
                         src={steps[activeStep].image}
@@ -318,7 +342,7 @@ export function InstructionsModal({ isOpen, onClose }: ModalInfoProps) {
                     />
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between overflow-y-auto bg-white dark:bg-slate-900 px-5 py-4 md:px-7 md:py-5">
+                <div className="flex flex-1 flex-col justify-between overflow-y-auto px-5 py-4 md:px-7 md:py-5">
                     <div className="space-y-1 md:space-y-3">
                         <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{steps[activeStep].title}</h3>
                         <p className="max-w-2xl text-sm md:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -326,7 +350,7 @@ export function InstructionsModal({ isOpen, onClose }: ModalInfoProps) {
                         </p>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-800/50 pt-4 md:pt-0 md:border-none">
+                    <div className="mt-6 flex items-center justify-between gap-3">
                         <div className="flex gap-1">
                             {steps.map((_, i) => (
                                 <div
@@ -340,7 +364,7 @@ export function InstructionsModal({ isOpen, onClose }: ModalInfoProps) {
                                 type="button"
                                 onClick={() => setActiveStep((prev) => Math.max(prev - 1, 0))}
                                 disabled={activeStep === 0}
-                                className="inline-flex items-center justify-center rounded-full border border-slate-700 bg-slate-900/50 px-4 md:px-6 py-2 md:py-3 text-xs md:text-sm font-semibold text-slate-300 transition hover:bg-slate-800 disabled:opacity-30"
+                                className={BOTON_ANTERIOR}
                             >
                                 Anterior
                             </button>
@@ -354,7 +378,7 @@ export function InstructionsModal({ isOpen, onClose }: ModalInfoProps) {
                                         onClose();
                                     }
                                 }}
-                                className="rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-5 md:px-8 py-2 md:py-3 text-xs md:text-sm font-bold text-white shadow-lg shadow-cyan-500/20 transition hover:scale-[1.02] active:scale-[0.98]"
+                                className={BOTON_PRINCIPAL}
                             >
                                 {activeStep === steps.length - 1 ? '¡Listo!' : 'Siguiente'}
                             </button>

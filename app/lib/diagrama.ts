@@ -1,8 +1,19 @@
-import { Materia } from "../types";
+import type { EstadoMateria, Materia } from "../types";
 
 export function parsearCantidadRequerida(condicion: string | undefined): number | null {
     const match = condicion?.match(/^(\d+) asignaturas aprobadas$/);
     return match ? parseInt(match[1], 10) : null;
+}
+
+export function contarMateriasAprobadas(materias: Materia[], getEstado: (codigo: string) => EstadoMateria): number {
+    return materias.filter((materia) => getEstado(materia.codigo) === "aprobada").length;
+}
+
+export function obtenerCorrelativasPendientes(correlativas: string[], getEstado: (codigo: string) => EstadoMateria): string[] {
+    return correlativas.filter((codigo) => {
+        const estado = getEstado(codigo);
+        return estado !== "aprobada" && estado !== "regular";
+    });
 }
 
 export function obtenerMateriasVisibles(materias: Materia[]): Materia[] {

@@ -1,183 +1,107 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import FormatListBulletedOutlinedIcon from "@mui/icons-material/FormatListBulletedOutlined";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
+import MailOutlineIcon from "@mui/icons-material/MailOutline";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import type { Carrera } from "../types";
-import { ContactModal, CodeModal, InstructionsModal } from "./ModalInfo";
-import { FACULTAD_NOMBRES } from "../data";
-import { ThemeToggle } from "./ThemeToggle";
-import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
-import FormatListBulletedOutlinedIcon from '@mui/icons-material/FormatListBulletedOutlined';
-import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
-import GitHubIcon from '@mui/icons-material/GitHub';
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 
-export interface HeaderProps {
-    carreras: Carrera[];
+interface HeaderProps {
     carreraSeleccionada: Carrera | null;
-    onSeleccionarCarrera: (carrera: Carrera) => void;
-    onLimpiarCarrera?: () => void;
-    vistaModo?: "diagrama" | "lista";
-    onCambiarVista?: (vista: "diagrama" | "lista") => void;
-    onShowCode?: () => void;
-    onShowContact?: () => void;
-    onShowInstructions?: () => void;
-    onBorrarDatos?: () => void;
+    vistaModo: "diagrama" | "lista";
+    onCambiarVista: (vista: "diagrama" | "lista") => void;
+    onAbrirConfiguracion: () => void;
+    onExplorarPlanes: () => void;
+    onVerCodigo: () => void;
+    onVerInstrucciones: () => void;
+    onVerContacto: () => void;
 }
 
+const VISTAS = [
+    { id: "diagrama", nombre: "Diagrama", Icono: AccountTreeOutlinedIcon },
+    { id: "lista", nombre: "Lista", Icono: FormatListBulletedOutlinedIcon },
+] as const;
+
 export default function Header({
-    carreras,
     carreraSeleccionada,
-    onSeleccionarCarrera,
-    onLimpiarCarrera,
-    vistaModo = "diagrama",
+    vistaModo,
     onCambiarVista,
-    onShowCode,
-    onShowContact,
-    onShowInstructions,
-    onBorrarDatos,
+    onAbrirConfiguracion,
+    onExplorarPlanes,
+    onVerCodigo,
+    onVerInstrucciones,
+    onVerContacto,
 }: HeaderProps) {
-    const facultades = [...new Set(carreras.map((c) => c.facultad))].sort((a, b) =>
-        (FACULTAD_NOMBRES[a] || a).localeCompare(FACULTAD_NOMBRES[b] || b, "es")
-    );
-    const [facultadSeleccionada, setFacultadSeleccionada] = useState<string>(
-        carreraSeleccionada?.facultad || facultades.includes("Facultad de Ciencias Naturales y Ciencias de la Salud") ? "Facultad de Ciencias Naturales y Ciencias de la Salud" : facultades[0] || ""
-    );
-
-    useEffect(() => {
-        if (carreraSeleccionada) {
-            setFacultadSeleccionada(carreraSeleccionada.facultad);
-        } else if (!facultadSeleccionada) {
-            setFacultadSeleccionada(facultades[0] || "");
-        }
-    }, [carreraSeleccionada, facultadSeleccionada, facultades]);
-
-    const carrerasPorFacultad = carreras
-        .filter((c) => c.facultad === facultadSeleccionada)
-        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    const accesos = [
+        { nombre: "Código", descripcion: "Ver código fuente en GitHub", Icono: GitHubIcon, abrir: onVerCodigo },
+        { nombre: "Instrucciones", descripcion: "Ver instrucciones", Icono: HelpOutlineOutlinedIcon, abrir: onVerInstrucciones },
+        { nombre: "Contacto", descripcion: "Informar problema o sugerencia", Icono: MailOutlineIcon, abrir: onVerContacto },
+        { nombre: "Ajustes", descripcion: "Abrir configuración", Icono: SettingsOutlinedIcon, abrir: onAbrirConfiguracion },
+    ];
 
     return (
         <header className="z-50 border-b border-slate-200 bg-white/95 dark:border-slate-700/50 dark:bg-black/95">
-            <div className="relative mx-auto flex max-w-[1600px] flex-col items-center gap-3 px-3 py-3 md:px-6 md:py-4">
-                <div className="absolute right-3 top-3 md:right-6 md:top-4">
-                    <ThemeToggle />
-                </div>
-
-                <div className="text-center">
-                    <h1 className="text-base font-bold tracking-wide text-slate-800 dark:text-slate-100 md:text-2xl">
-                        {carreraSeleccionada
-                            ? carreraSeleccionada.nombre.toUpperCase()
-                            : "PLAN DE ESTUDIOS"}
-                    </h1>
-                    {carreraSeleccionada && (
-                        <p className="text-[11px] text-slate-400 md:mt-1 md:text-sm">{carreraSeleccionada.sede}</p>
-                    )}
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-2 md:gap-4">
-                    <div className="flex items-center gap-1.5">
-                        <label className="hidden text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 md:inline">
-                            Facultad
-                        </label>
-                        <select
-                            value={facultadSeleccionada}
-                            onChange={(e) => {
-                                setFacultadSeleccionada(e.target.value);
-                                if (onLimpiarCarrera) onLimpiarCarrera();
-                            }}
-                            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 
-                outline-none transition-colors hover:border-slate-400 focus:border-cyan-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500 md:rounded-lg md:px-3 md:py-1.5 md:text-sm"
+            <div className="mx-auto max-w-[1600px] px-4 py-3 text-center md:px-6 md:py-4">
+                {carreraSeleccionada && (
+                    <p className="mb-0.5 text-xs text-slate-600 md:text-sm dark:text-slate-400">{carreraSeleccionada.sede}</p>
+                )}
+                <h1 className="text-base leading-tight font-bold tracking-wide text-slate-800 uppercase md:text-2xl dark:text-slate-100">
+                    {carreraSeleccionada ? (
+                        <button
+                            type="button"
+                            onClick={onExplorarPlanes}
+                            aria-haspopup="dialog"
+                            title="Explorar planes"
+                            className="relative inline-flex min-h-8 max-w-full cursor-pointer items-center rounded-md px-7 text-center hover:text-cyan-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 dark:hover:text-cyan-400"
                         >
-                            {facultades.map((f) => (
-                                <option key={f} value={f}>
-                                    {FACULTAD_NOMBRES[f] || f}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                        <label className="hidden text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 md:inline">
-                            Carrera
-                        </label>
-                        <select
-                            value={carreraSeleccionada?.nombre || ""}
-                            onChange={(e) => {
-                                const c = carreras.find((c) => c.nombre === e.target.value);
-                                if (c) onSeleccionarCarrera(c);
-                            }}
-                            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 
-                outline-none transition-colors hover:border-slate-400 focus:border-cyan-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500 md:rounded-lg md:px-3 md:py-1.5 md:text-sm"
-                        >
-                            <option value="" disabled>Seleccionar carrera...</option>
-                            {carrerasPorFacultad.map((c) => (
-                                <option key={c.nombre} value={c.nombre}>
-                                    {c.nombre}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-
-                <div className="flex w-full items-center justify-center gap-2">
-                    <button
-                        onClick={onShowCode}
-                        className="flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white dark:focus:bg-slate-800 dark:focus:text-white"
-                        title="Ver código fuente en GitHub"
-                    >
-                        <GitHubIcon className="!h-4 !w-4 md:!h-5 md:!w-5" />
-                        <span className="text-xs font-semibold md:text-sm">Código</span>
-                    </button>
-                    <button
-                        onClick={onShowInstructions}
-                        className="flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white dark:focus:bg-slate-800 dark:focus:text-white"
-                        title="Ver instrucciones"
-                    >
-                        <HelpOutlineOutlinedIcon fontSize="small" />
-                        <span className="text-xs font-semibold md:text-sm">Instrucciones</span>
-                    </button>
-                    <button
-                        onClick={onShowContact}
-                        className="flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:bg-slate-100 focus:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white dark:focus:bg-slate-800 dark:focus:text-white"
-                        title="Informar problema o sugerencia"
-                    >
-                        <MailOutlineIcon className="!h-4 !w-4 md:!h-5 md:!w-5" />
-                        <span className="text-xs font-semibold md:text-sm">Contacto</span>
-                    </button>
-                    <button
-                        onClick={onBorrarDatos}
-                        className="flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 focus:bg-red-50 focus:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/10 dark:hover:text-red-400 dark:focus:bg-red-500/10 dark:focus:text-red-400"
-                        title="Borrar datos guardados"
-                    >
-                        <DeleteOutlineOutlinedIcon className="!h-4 !w-4 md:!h-5 md:!w-5" />
-                        <span className="text-xs font-semibold md:text-sm">Borrar datos</span>
-                    </button>
-                </div>
+                            <span className="min-w-0 wrap-anywhere underline decoration-slate-400 decoration-1 underline-offset-4 dark:decoration-slate-500">{carreraSeleccionada.nombre}</span>
+                            <ExpandMoreIcon className="absolute top-1/2 right-1 -translate-y-1/2 text-slate-500 dark:text-slate-400" fontSize="small" />
+                        </button>
+                    ) : "Plan de estudios"}
+                </h1>
             </div>
 
-            {carreraSeleccionada && onCambiarVista && (
-                <div className="flex w-full border-t border-slate-200 dark:border-slate-700/50">
+            <nav aria-label="Accesos del encabezado" className="mx-auto grid w-full max-w-sm grid-cols-2 gap-1 px-3 pb-2 min-[320px]:flex min-[320px]:justify-between sm:max-w-xl sm:gap-2">
+                {accesos.map(({ nombre, descripcion, Icono, abrir }) => (
                     <button
-                        onClick={() => onCambiarVista('diagrama')}
-                        className={`flex-1 flex cursor-pointer items-center justify-center gap-2 py-3 text-sm font-medium transition-colors ${vistaModo === 'diagrama'
-                            ? 'border-b-2 border-cyan-500 text-cyan-700 dark:text-cyan-400 bg-slate-50 dark:bg-slate-800/40'
-                            : 'border-b-2 border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800/30 dark:hover:text-slate-200'
-                            }`}
+                        key={nombre}
+                        type="button"
+                        onClick={abrir}
+                        aria-haspopup="dialog"
+                        title={descripcion}
+                        className="flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] leading-tight font-semibold text-slate-600 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 sm:flex-row sm:px-2.5 sm:text-xs md:text-sm dark:text-slate-400 dark:hover:text-white"
                     >
-                        <AccountTreeOutlinedIcon fontSize="small" />
-                        Diagrama
+                        <Icono fontSize="small" />
+                        <span>{nombre}</span>
                     </button>
-                    <button
-                        onClick={() => onCambiarVista('lista')}
-                        className={`flex-1 flex cursor-pointer items-center justify-center gap-2 py-3 text-sm font-medium transition-colors ${vistaModo === 'lista'
-                            ? 'border-b-2 border-cyan-500 text-cyan-700 dark:text-cyan-400 bg-slate-50 dark:bg-slate-800/40'
-                            : 'border-b-2 border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800/30 dark:hover:text-slate-200'
-                            }`}
-                    >
-                        <FormatListBulletedOutlinedIcon fontSize="small" />
-                        Lista
-                    </button>
-                </div>
+                ))}
+            </nav>
+
+            {carreraSeleccionada && (
+                <nav aria-label="Vista del plan" className="relative flex w-full border-t border-slate-200 dark:border-neutral-800 dark:bg-black">
+                    {VISTAS.map(({ id, nombre, Icono }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            onClick={() => onCambiarVista(id)}
+                            aria-pressed={vistaModo === id}
+                            className={`flex flex-1 cursor-pointer items-center justify-center gap-2 pt-3 pb-3.5 text-sm font-medium transition-colors ${vistaModo === id
+                                ? "bg-slate-50 text-cyan-700 dark:bg-transparent dark:text-cyan-400"
+                                : "text-slate-500 hover:bg-slate-50 hover:text-slate-700 dark:hover:bg-transparent dark:hover:text-slate-200"
+                                }`}
+                        >
+                            <Icono fontSize="small" />
+                            {nombre}
+                        </button>
+                    ))}
+                    <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute bottom-0 left-0 h-0.5 w-1/2 bg-cyan-500 transition-transform duration-200 ease-out motion-reduce:transition-none ${vistaModo === "lista" ? "translate-x-full" : "translate-x-0"}`}
+                    />
+                </nav>
             )}
         </header>
     );

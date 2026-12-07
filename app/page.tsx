@@ -7,18 +7,22 @@ import Header from "./components/Header";
 import DiagramaPlan from "./components/DiagramaPlan";
 import ListaPlan from "./components/ListaPlan";
 import ModalBienvenida from "./components/ModalBienvenida";
+import ModalConfiguracion from "./components/ModalConfiguracion";
 import carrerasPorFacultad from "./data";
 import WidgetProgreso from "./components/WidgetProgreso";
 import SeccionRequisitos from "./components/SeccionRequisitos";
 import { ContactModal, CodeModal, InstructionsModal, ConfirmarBorradoModal } from "./components/ModalInfo";
+import { contarMateriasAprobadas } from "./lib/diagrama";
+import { BOTON_PRINCIPAL } from "./lib/estilosBoton";
 
 const carreras = Object.values(carrerasPorFacultad).flat();
 
 export default function Home() {
   const [mounted, setMounted] = useState(false);
   const [showBienvenida, setShowBienvenida] = useState(false);
-  const [carreraVista, setCarreraVista] = useState<string | undefined | null>(undefined);
+  const [carreraVista, setCarreraVista] = useState<string>();
   const [vistaModo, setVistaModo] = useState<"diagrama" | "lista">("diagrama");
+  const [configuracion, setConfiguracion] = useState<"general" | "planes" | null>(null);
   const [showContact, setShowContact] = useState(false);
   const [showCode, setShowCode] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
@@ -47,7 +51,7 @@ export default function Home() {
     carreras.find((c) => c.nombre === nombreCarreraAMostrar) ?? null;
 
   const conteoAprobadas = useMemo(
-    () => carreraSeleccionada?.materias.filter((m) => getEstado(m.codigo) === "aprobada").length ?? 0,
+    () => carreraSeleccionada ? contarMateriasAprobadas(carreraSeleccionada.materias, getEstado) : 0,
     [carreraSeleccionada, getEstado]
   );
 
@@ -77,16 +81,14 @@ export default function Home() {
       )}
 
       <Header
-        carreras={carreras}
         carreraSeleccionada={carreraSeleccionada}
-        onSeleccionarCarrera={(c) => setCarreraVista(c.nombre)}
-        onLimpiarCarrera={() => setCarreraVista(null)}
         vistaModo={vistaModo}
         onCambiarVista={setVistaModo}
-        onShowCode={() => setShowCode(true)}
-        onShowContact={() => setShowContact(true)}
-        onShowInstructions={() => setShowInstructions(true)}
-        onBorrarDatos={() => setShowConfirmarBorrado(true)}
+        onAbrirConfiguracion={() => setConfiguracion("general")}
+        onExplorarPlanes={() => setConfiguracion("planes")}
+        onVerCodigo={() => setShowCode(true)}
+        onVerContacto={() => setShowContact(true)}
+        onVerInstrucciones={() => setShowInstructions(true)}
       />
 
       {carreraSeleccionada ? (
@@ -119,20 +121,39 @@ export default function Home() {
             />
           )}
           <WidgetProgreso
-            materias={carreraSeleccionada.materias}
-            requisitos={carreraSeleccionada.requisitos}
+            key={carreraSeleccionada.nombre}
+            carrera={carreraSeleccionada}
             getEstado={getEstado}
             getOptativaElegida={getOptativaElegida}
           />
         </>
       ) : (
-        <div className="flex items-center justify-center py-20">
-          <p className="text-slate-500">
+        <div className="flex flex-col items-center justify-center gap-4 px-4 py-20">
+          <p className="text-center text-slate-600 dark:text-slate-400">
             Seleccioná una carrera para ver el plan de estudios
           </p>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setConfiguracion("planes")}
+            className={BOTON_PRINCIPAL}
+          >
+            Explorar planes
+          </button>
         </div>
       )}
 
+      {configuracion && (
+        <ModalConfiguracion
+          carreras={carreras}
+          carreraSeleccionada={carreraSeleccionada}
+          tieneCarreraGuardada={Boolean(progreso.carreraId)}
+          enfocarPlanes={configuracion === "planes"}
+          onSeleccionarCarrera={(carrera) => setCarreraVista(carrera.nombre)}
+          onCerrar={() => setConfiguracion(null)}
+          onBorrarProgreso={() => setShowConfirmarBorrado(true)}
+        />
+      )}
       <CodeModal isOpen={showCode} onClose={() => setShowCode(false)} />
       <ContactModal isOpen={showContact} onClose={() => setShowContact(false)} />
       <InstructionsModal isOpen={showInstructions} onClose={() => setShowInstructions(false)} />

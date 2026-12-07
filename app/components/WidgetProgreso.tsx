@@ -1,12 +1,15 @@
 "use client";
 
 import { useMemo, useEffect, useRef, useState } from "react";
-import type { Materia, EstadoMateria, RequisitoComplementario } from "../types";
+import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
+import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
+import type { Carrera, Materia, EstadoMateria } from "../types";
 import { obtenerMateriasVisibles, obtenerMateriasOptativas } from "../lib/diagrama";
+import { BOTON_COPIAR } from "../lib/estilosBoton";
+import { formatearTextoProgreso } from "../lib/textoProgreso";
 
 export interface WidgetProgresoProps {
-    materias: Materia[];
-    requisitos?: RequisitoComplementario[];
+    carrera: Carrera;
     getEstado: (codigo: string) => EstadoMateria;
     getOptativaElegida?: (slotCodigo: string) => string | undefined;
 }
@@ -45,7 +48,13 @@ function useNumeroAnimado(objetivo: number, duracion = 800) {
     return mostrado;
 }
 
-export default function WidgetProgreso({ materias, requisitos = [], getEstado, getOptativaElegida }: WidgetProgresoProps) {
+const AYUDA_COPIAR = "Compartilo en un chat o consultalo con tu asistente de IA.";
+const AVANCE_COPIADO = "Avance copiado";
+
+export default function WidgetProgreso({ carrera, getEstado, getOptativaElegida }: WidgetProgresoProps) {
+    const { materias, requisitos } = carrera;
+    const [mensajeCopia, setMensajeCopia] = useState("");
+    const temporizadorCopia = useRef<ReturnType<typeof setTimeout> | null>(null);
     const { aprobadas, total, pct, finalesPendientes } = useMemo(() => {
         const items = obtenerMateriasVisibles(materias);
         const opcionesPool = obtenerMateriasOptativas(materias);
@@ -73,7 +82,7 @@ export default function WidgetProgreso({ materias, requisitos = [], getEstado, g
                 (m) => m.grupoOptativa === grupo && getEstado(m.codigo) === estado
             );
 
-        const totalItems = items.length + gruposSinSlot.length + requisitos.length;
+        const totalItems = items.length + gruposSinSlot.length + (requisitos?.length ?? 0);
 
         const aprobMaterias = items.filter(
             (m) => estadoDeItem(m) === "aprobada"
@@ -83,9 +92,9 @@ export default function WidgetProgreso({ materias, requisitos = [], getEstado, g
             (g) => grupoTieneEstado(g, "aprobada")
         ).length;
 
-        const aprobRequisitos = requisitos.filter(
+        const aprobRequisitos = requisitos?.filter(
             (r) => getEstado(r.codigo) === "aprobada"
-        ).length;
+        ).length ?? 0;
 
         let pendientes = 0;
         items.forEach(m => {
@@ -94,7 +103,7 @@ export default function WidgetProgreso({ materias, requisitos = [], getEstado, g
         gruposSinSlot.forEach(g => {
             if (!grupoTieneEstado(g, "aprobada") && grupoTieneEstado(g, "regular")) pendientes++;
         });
-        requisitos.forEach(r => {
+        requisitos?.forEach(r => {
             if (getEstado(r.codigo) === "regular") pendientes++;
         });
 
@@ -105,80 +114,82 @@ export default function WidgetProgreso({ materias, requisitos = [], getEstado, g
 
     const pctAnimado = useNumeroAnimado(pct);
 
-    return (
-        <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-300 bg-white/95 px-4 py-4 backdrop-blur-md dark:border-slate-700/60 dark:bg-black/95
-            md:flex md:h-[80px] md:items-center md:justify-between md:px-8">
-            <div className="flex items-center gap-3 md:hidden">
-                <div className="flex items-baseline gap-0.5">
-                    <span className="text-4xl font-bold tabular-nums leading-none text-emerald-600 dark:text-emerald-400">
-                        {pctAnimado.toFixed(2)}
-                    </span>
-                    <span className="text-lg font-semibold text-emerald-600/70 dark:text-emerald-500/70">%</span>
-                </div>
-                <div className="flex flex-1 flex-col gap-1">
-                    <p className="text-xs text-slate-600 dark:text-slate-500">
-                        {aprobadas}/{total} aprobadas
-                    </p>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                        <div
-                            className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400 transition-all duration-700 ease-out"
-                            style={{ width: `${pct}%` }}
-                        />
-                    </div>
-                    {(aprobadas > 0 || finalesPendientes > 0) && (
-                        <p className="mt-0.5 text-[10px] sm:text-xs">
-                            {finalesPendientes > 0 ? (
-                                <span className="font-medium text-amber-500">
-                                    ¡Tenés {finalesPendientes} {finalesPendientes === 1 ? 'final pendiente' : 'finales pendientes'}!
-                                </span>
-                            ) : (
-                                <span className="font-medium text-emerald-500">
-                                    ¡Estas al dia con tus finales!
-                                </span>
-                            )}
-                        </p>
-                    )}
-                </div>
-            </div>
+    useEffect(() => () => {
+        if (temporizadorCopia.current !== null) clearTimeout(temporizadorCopia.current);
+    }, []);
 
-            <div className="hidden md:flex md:w-full md:items-center md:gap-8">
-                <div className="flex shrink-0 items-center gap-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+    async function copiarAvance() {
+        let mensaje = AVANCE_COPIADO;
+        try {
+            await navigator.clipboard.writeText(formatearTextoProgreso(carrera, getEstado, getOptativaElegida));
+        } catch {
+            mensaje = "No se pudo copiar el avance";
+        }
+        setMensajeCopia(mensaje);
+        if (temporizadorCopia.current !== null) clearTimeout(temporizadorCopia.current);
+        temporizadorCopia.current = setTimeout(() => setMensajeCopia(""), 3500);
+    }
+
+    return (
+        <div className="fixed bottom-0 left-0 right-0 z-50 flex flex-col gap-1.5 border-t border-slate-300 bg-white/95 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md dark:border-slate-700/60 dark:bg-black/95
+            md:h-[80px] md:flex-row md:items-center md:gap-5 md:px-8 md:py-4">
+            <div className="flex min-w-0 items-center gap-3 md:flex-1 md:gap-4">
+                <div className="flex shrink-0 items-center gap-2">
+                    <p className="hidden text-[10px] font-semibold uppercase tracking-widest text-slate-500 lg:block">
                         Avance
                     </p>
                     <div className="flex items-baseline gap-1">
-                        <span className="text-4xl font-bold tabular-nums leading-none text-emerald-600 dark:text-emerald-400">
+                        <span className="text-2xl font-bold tabular-nums leading-none text-emerald-600 md:text-3xl lg:text-4xl dark:text-emerald-400">
                             {pctAnimado.toFixed(2)}
                         </span>
-                        <span className="text-lg font-semibold text-emerald-600/70 dark:text-emerald-500/70">%</span>
+                        <span className="text-sm font-semibold text-emerald-600/70 md:text-lg dark:text-emerald-500/70">%</span>
                     </div>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-center gap-1.5">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <p className="text-xs text-slate-600 md:hidden dark:text-slate-400">{aprobadas}/{total} aprobadas</p>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 md:h-2 dark:bg-slate-800">
                         <div
                             className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400 transition-all duration-700 ease-out"
                             style={{ width: `${pct}%` }}
                         />
                     </div>
-                    {(aprobadas > 0 || finalesPendientes > 0) && (
-                        <p className="text-[11px] md:text-xs">
-                            {finalesPendientes > 0 ? (
-                                <span className="font-medium text-amber-600 dark:text-amber-500">
-                                    ¡Tenés {finalesPendientes} {finalesPendientes === 1 ? 'final pendiente' : 'finales pendientes'}!
-                                </span>
-                            ) : (
-                                <span className="font-medium text-emerald-600 dark:text-emerald-500">
-                                    ¡Estas al dia con tus finales!
-                                </span>
-                            )}
-                        </p>
-                    )}
                 </div>
 
-                <div className="shrink-0 text-sm text-slate-600 dark:text-slate-400">
+                <div className="hidden shrink-0 text-sm text-slate-600 md:block dark:text-slate-400">
                     <span className="font-semibold text-slate-900 dark:text-slate-200">{aprobadas}</span> de {total} materias aprobadas
                 </div>
+            </div>
+
+            <div className="flex items-center gap-3 md:shrink-0 md:border-l md:border-slate-200 md:pl-5 dark:md:border-slate-800">
+                {(aprobadas > 0 || finalesPendientes > 0) && (
+                    <p className={`text-xs leading-tight font-medium ${finalesPendientes > 0
+                        ? "text-amber-700 dark:text-amber-400"
+                        : "text-emerald-700 dark:text-emerald-400"}`}>
+                        {finalesPendientes > 0
+                            ? `${finalesPendientes} ${finalesPendientes === 1 ? "final pendiente" : "finales pendientes"}`
+                            : "Finales al día"}
+                    </p>
+                )}
+                <p className="hidden max-w-40 text-xs leading-4 text-slate-600 xl:block dark:text-slate-400">
+                    {AYUDA_COPIAR}
+                </p>
+                <button
+                    type="button"
+                    title={AYUDA_COPIAR}
+                    onClick={copiarAvance}
+                    className={`${BOTON_COPIAR} ml-auto`}
+                >
+                    <ContentCopyOutlinedIcon className="size-3! shrink-0" />
+                    <span>Copiar avance</span>
+                </button>
+            </div>
+            <div role="status" className={mensajeCopia
+                ? "absolute bottom-full right-3 mb-2 inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs leading-tight font-medium text-slate-700 md:right-8 dark:border-neutral-700 dark:bg-black dark:text-slate-200"
+                : "sr-only"}
+            >
+                {mensajeCopia === AVANCE_COPIADO && <CheckOutlinedIcon className="size-3! shrink-0 text-emerald-700 dark:text-emerald-400" />}
+                {mensajeCopia}
             </div>
         </div>
     );

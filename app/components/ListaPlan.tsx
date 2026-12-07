@@ -49,7 +49,7 @@ export default function ListaPlan({
     getOptativaElegida,
     setOptativaElegida,
 }: ListaPlanProps) {
-    const [modalOptativa, setModalOptativa] = useState<{ slotCodigo: string; grupo: string; optativasPosibles: any[] } | null>(null);
+    const [modalOptativa, setModalOptativa] = useState<{ slotCodigo: string; grupo: string; optativasPosibles: Materia[] } | null>(null);
 
     const materiasVisibles = useMemo(() => {
         const visibles = obtenerMateriasVisibles(materias);
@@ -87,7 +87,7 @@ export default function ListaPlan({
     };
 
     return (
-        <div className="w-full max-w-5xl mx-auto px-0 md:px-4 pb-24 md:pb-32 pt-6">
+        <div className="w-full max-w-5xl mx-auto px-0 md:px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-32 pt-6">
             <div className="flex flex-col gap-12">
                 {aniosOrdenados.map((anio) => {
                     const cuatris = agrupadasPorAnio[anio];
@@ -98,16 +98,16 @@ export default function ListaPlan({
                             <h2 className="text-2xl md:text-3xl font-bold text-cyan-700 dark:text-cyan-400 mb-4 md:mb-6 px-4 md:px-0">
                                 {anio}° AÑO
                             </h2>
-                            <div className="overflow-x-auto md:rounded-lg border-y md:border-x border-slate-200 dark:border-slate-800 shadow-sm">
-                                <table className="w-full text-left text-sm text-slate-600 dark:text-slate-400">
+                            <div className="md:rounded-lg border-y md:border-x border-slate-200 dark:border-slate-800 shadow-sm lg:overflow-x-auto">
+                                <table className="w-full table-fixed text-left text-sm text-slate-600 lg:table-auto dark:text-slate-400">
                                     <thead className="bg-slate-50 text-xs uppercase text-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
                                         <tr>
-                                            <th scope="col" className="px-4 py-3 font-semibold w-16 text-center">Período</th>
-                                            <th scope="col" className="px-4 py-3 font-semibold">Código</th>
-                                            <th scope="col" className="px-4 py-3 font-semibold">Materia</th>
-                                            <th scope="col" className="px-4 py-3 font-semibold hidden md:table-cell">Correlativas</th>
-                                            <th scope="col" className="px-4 py-3 font-semibold">Estado</th>
-                                            <th scope="col" className="px-4 py-3 font-semibold text-right">Acciones</th>
+                                            <th scope="col" className="hidden w-16 px-4 py-3 text-center font-semibold lg:table-cell">Período</th>
+                                            <th scope="col" className="hidden px-4 py-3 font-semibold lg:table-cell">Código</th>
+                                            <th scope="col" className="px-3 py-3 font-semibold lg:px-4">Materia</th>
+                                            <th scope="col" className="hidden px-4 py-3 font-semibold lg:table-cell">Correlativas</th>
+                                            <th scope="col" className="hidden px-4 py-3 font-semibold lg:table-cell">Estado</th>
+                                            <th scope="col" className="w-28 px-2 py-3 text-right font-semibold lg:w-auto lg:px-4">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-[#0f1520]">
@@ -140,38 +140,38 @@ export default function ListaPlan({
 
                                                 return (
                                                     <tr key={materia.codigo} className={`transition-colors ${getRowStyles()}`}>
-                                                        <td className="px-4 py-3 font-bold text-center text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-900/30 border-r border-slate-100 dark:border-slate-800/50">
+                                                        <td className="hidden border-r border-slate-100 bg-slate-50/50 px-4 py-3 text-center font-bold text-slate-500 lg:table-cell dark:border-slate-800/50 dark:bg-slate-900/30 dark:text-slate-400">
                                                             {lblCuatri}
                                                         </td>
-                                                        <td className="px-4 py-3 whitespace-nowrap font-mono text-xs">
+                                                        <td className="hidden whitespace-nowrap px-4 py-3 font-mono text-xs lg:table-cell">
                                                             {codigoAMostrar}
                                                         </td>
-                                                        <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">
-                                                            {(!isOptativa || optativaDetalles) ? (
-                                                                <div className="flex items-center">
-                                                                    {nombreAMostrar}
-                                                                    {isBloqueada && <LockOutlinedIcon fontSize="inherit" className="ml-1.5 text-slate-400" />}
+                                                        <td className="px-3 py-3 font-medium text-slate-800 lg:px-4 dark:text-slate-200">
+                                                            <div className={`flex items-start gap-1.5 ${isOptativa && !optativaDetalles ? "italic text-slate-500 dark:text-slate-400" : ""}`}>
+                                                                <span className="min-w-0 wrap-anywhere">{nombreAMostrar}</span>
+                                                                {isBloqueada && <LockOutlinedIcon fontSize="inherit" className="mt-0.5 shrink-0 text-slate-400" />}
+                                                            </div>
+                                                            <div className="mt-1 space-y-1 text-xs text-slate-500 lg:hidden dark:text-slate-400">
+                                                                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                                                    <span className="min-w-0 wrap-anywhere font-mono">{codigoAMostrar}</span>
+                                                                    <span>{lblCuatri === "A" ? "Anual" : lblCuatri}</span>
+                                                                    <span className={`font-semibold ${COLORES_ESTADO_TEXTO[estadoMostrar]}`}>
+                                                                        {ETIQUETAS_ESTADO[estadoMostrar]}
+                                                                    </span>
                                                                 </div>
-                                                            ) : (
-                                                                <div className="flex items-center text-slate-500 italic">
-                                                                    {nombreAMostrar}
-                                                                    {isBloqueada && <LockOutlinedIcon fontSize="inherit" className="ml-1.5 text-slate-400" />}
-                                                                </div>
-                                                            )}
-                                                            <div className="md:hidden mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                                                {condicionAMostrar ? `Req: ${condicionAMostrar}` : ""}
+                                                                {condicionAMostrar && <p className="wrap-anywhere">Req: {condicionAMostrar}</p>}
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 py-3 hidden md:table-cell text-xs max-w-xs truncate" title={condicionAMostrar}>
+                                                        <td className="hidden max-w-xs truncate px-4 py-3 text-xs lg:table-cell" title={condicionAMostrar}>
                                                             {condicionAMostrar || "-"}
                                                         </td>
-                                                        <td className="px-4 py-3 whitespace-nowrap">
+                                                        <td className="hidden whitespace-nowrap px-4 py-3 lg:table-cell">
                                                             <span className={`text-xs font-semibold uppercase tracking-wider ${COLORES_ESTADO_TEXTO[estadoMostrar]}`}>
                                                                 {ETIQUETAS_ESTADO[estadoMostrar]}
                                                             </span>
                                                         </td>
-                                                        <td className="px-4 py-3 whitespace-nowrap text-right">
-                                                            <div className="flex items-center justify-end gap-2">
+                                                        <td className="px-2 py-2 text-right lg:px-4 lg:py-3">
+                                                            <div className="flex items-center justify-end gap-1 lg:gap-2">
                                                                 {isOptativa ? (
                                                                     <button
                                                                         onClick={() => {
@@ -183,7 +183,7 @@ export default function ListaPlan({
                                                                                 });
                                                                             }
                                                                         }}
-                                                                        className="inline-flex cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white p-1.5 text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100 transition-colors"
+                                                                        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 lg:size-9 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
                                                                         title={optativaDetalles ? "Cambiar optativa" : "Elegir optativa"}
                                                                     >
                                                                         <SettingsOutlinedIcon fontSize="small" />
@@ -197,7 +197,7 @@ export default function ListaPlan({
                                                                         }
                                                                     }}
                                                                     disabled={Boolean(isBloqueada || (isOptativa && !optativaDetalles))}
-                                                                    className={`inline-flex cursor-pointer items-center justify-center rounded-md border p-1.5 transition-colors shadow-sm
+                                                                    className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border shadow-sm transition-colors lg:size-9
                                                                         ${(isBloqueada || (isOptativa && !optativaDetalles))
                                                                             ? "cursor-not-allowed border-slate-200 text-slate-400 bg-slate-50 dark:border-slate-800 dark:text-slate-600 dark:bg-transparent opacity-50"
                                                                             : estadoMostrar === "pendiente"

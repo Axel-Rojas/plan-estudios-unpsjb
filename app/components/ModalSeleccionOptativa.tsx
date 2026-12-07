@@ -41,7 +41,7 @@ export default function ModalSeleccionOptativa({
                 className="absolute inset-0"
                 onClick={onClose}
             />
-            <div className="relative flex w-full max-w-lg flex-col rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-2xl dark:border-slate-700/60 dark:bg-slate-900/95 md:p-6">
+            <div className="relative flex w-full max-w-lg flex-col rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-2xl dark:border-neutral-800 dark:bg-black md:p-6">
                 <div className="mb-4 flex items-start justify-between">
                     <div>
                         <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">

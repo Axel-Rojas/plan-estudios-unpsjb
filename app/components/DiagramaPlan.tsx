@@ -173,7 +173,7 @@ export default function DiagramaPlan({
     }, [materiaSeleccionada]);
 
     return (
-        <div ref={refContenedor} className="relative w-full overflow-clip px-2 pb-24 md:pb-32">
+        <div ref={refContenedor} className="relative w-full overflow-clip px-2 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-32">
             <svg
                 className={`pointer-events-none absolute top-0 left-0 transition-all duration-300 ${materiaSeleccionada ? "z-10" : "z-0"}`}
                 style={{
