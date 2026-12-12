@@ -32,35 +32,32 @@ export default function ModalBienvenida({
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm dark:bg-black/70">
-            <div className="w-full max-w-md rounded-2xl border border-slate-300 bg-white p-8 shadow-2xl dark:border-neutral-800 dark:bg-black">
-                <div className="mb-8 text-center">
-                    <div className="mx-auto mb-4 flex h-32 w-32 items-center justify-center drop-shadow-sm dark:drop-shadow-lg">
-                        <Image
-                            src="/logo512.png"
-                            alt="Logo UNPSJB"
-                            width={128}
-                            height={128}
-                            className="h-full w-full object-contain drop-shadow-md dark:drop-shadow-2xl"
-                        />
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm dark:bg-black/70">
+            <div className="max-h-[92dvh] overflow-y-auto w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xl dark:border-neutral-800 dark:bg-black">
+                <div className="mb-6">
+                    <div className="mb-5 flex items-center gap-3 text-sm font-semibold tracking-widest text-cyan-800 dark:text-cyan-300">
+                        <Image src="/logo192.png" alt="" width={44} height={44} className="rounded-full" />
+                        UNPSJB
                     </div>
-                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                        Seleccioná tu facultad y carrera para comenzar
+                    <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Elegí tu plan de estudios</h2>
+                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                        Seleccioná tu facultad y carrera para ver las materias y sus correlativas.
                     </p>
                 </div>
 
                 <div className="mb-4">
-                    <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <label htmlFor="Facultad" className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600 dark:text-slate-300">
                         Facultad
                     </label>
                     <select
+                        id="Facultad"
                         value={facultadSeleccionada}
                         onChange={(e) => {
                             setFacultadSeleccionada(e.target.value);
                             setNombreCarreraSeleccionada("");
                         }}
-                        className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-700 
-              outline-none transition-colors hover:border-slate-400 focus:border-cyan-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500"
+                        className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-700
+              outline-none transition-colors hover:border-slate-400 focus:border-cyan-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-slate-200 dark:hover:border-slate-500"
                     >
                         <option value="">Seleccionar facultad...</option>
                         {facultades.map((f) => (
@@ -72,15 +69,16 @@ export default function ModalBienvenida({
                 </div>
 
                 <div className="mb-6">
-                    <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <label htmlFor="Carrera" className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600 dark:text-slate-300">
                         Carrera
                     </label>
                     <select
+                        id="Carrera"
                         value={nombreCarreraSeleccionada}
                         onChange={(e) => setNombreCarreraSeleccionada(e.target.value)}
                         disabled={!facultadSeleccionada}
-                        className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-700 
-              outline-none transition-colors hover:border-slate-400 focus:border-cyan-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-500
+                        className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-700
+              outline-none transition-colors hover:border-slate-400 focus:border-cyan-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-slate-200 dark:hover:border-slate-500
               disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <option value="" disabled>Seleccionar carrera...</option>

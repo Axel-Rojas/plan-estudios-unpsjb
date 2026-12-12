@@ -25,10 +25,17 @@ export const metadata: Metadata = {
     icon: "/logo512.png",
     apple: "/logo192.png",
   },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/plan-unpsjb.png"],
+  },
   openGraph: {
     images: [
       {
-        url: "/ogimg.webp",
+        url: "/plan-unpsjb.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
         alt: "Plan de Estudios - UNPSJB",
       },
     ],

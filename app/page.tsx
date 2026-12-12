@@ -6,12 +6,13 @@ import { useProgresoUsuario, STORAGE_KEY } from "./hooks/useProgresoUsuario";
 import Header from "./components/Header";
 import DiagramaPlan from "./components/DiagramaPlan";
 import ListaPlan from "./components/ListaPlan";
+import GuiaPlan from "./components/GuiaPlan";
 import ModalBienvenida from "./components/ModalBienvenida";
 import ModalConfiguracion from "./components/ModalConfiguracion";
 import carrerasPorFacultad from "./data";
 import WidgetProgreso from "./components/WidgetProgreso";
 import SeccionRequisitos from "./components/SeccionRequisitos";
-import { ContactModal, CodeModal, InstructionsModal, ConfirmarBorradoModal } from "./components/ModalInfo";
+import { ContactModal, CodeModal, ConfirmarBorradoModal } from "./components/ModalInfo";
 import { contarMateriasAprobadas } from "./lib/diagrama";
 import { BOTON_PRINCIPAL } from "./lib/estilosBoton";
 
@@ -156,7 +157,7 @@ export default function Home() {
       )}
       <CodeModal isOpen={showCode} onClose={() => setShowCode(false)} />
       <ContactModal isOpen={showContact} onClose={() => setShowContact(false)} />
-      <InstructionsModal isOpen={showInstructions} onClose={() => setShowInstructions(false)} />
+      {showInstructions && <GuiaPlan onClose={() => setShowInstructions(false)} />}
       <ConfirmarBorradoModal
         isOpen={showConfirmarBorrado}
         onClose={() => setShowConfirmarBorrado(false)}

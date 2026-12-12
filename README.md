@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/ogimg.webp" alt="Plan de Estudios UNPSJB" width="100%" />
+<img src="public/plan-unpsjb.png" alt="Plan de Estudios UNPSJB" width="100%" />
 
 
 Visualizá tu avance académico, marcá el estado de tus materias y explorá correlativas — todo desde el navegador, sin cuenta ni registro.
@@ -29,11 +29,11 @@ Visualizá tu avance académico, marcá el estado de tus materias y explorá cor
 
 ### Vista general del diagrama
 
-![Vista del plan de estudios con materias en distintos estados](public/materias.png)
+![Vista del plan de estudios con materias en distintos estados](public/guia/estados.gif)
 
 ### Correlativas resaltadas
 
-![Correlativas resaltadas al seleccionar una materia](public/correlativas.png)
+![Correlativas resaltadas al seleccionar una materia](public/guia/correlativas.gif)
 
 ## Inicio Rápido
 

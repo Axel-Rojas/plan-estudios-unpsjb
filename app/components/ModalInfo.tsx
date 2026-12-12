@@ -6,7 +6,7 @@ import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import { getContributors } from "../actions";
-import { BOTON_ANTERIOR, BOTON_COPIAR, BOTON_PRINCIPAL } from "../lib/estilosBoton";
+import { BOTON_COPIAR } from "../lib/estilosBoton";
 
 const CLASE_CERRAR = "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800";
 const CORREO_CONTACTO = "axelkevinagustinrojas@gmail.com";
@@ -267,123 +267,6 @@ export function CodeModal({ isOpen, onClose }: ModalInfoProps) {
                         </div>
                     </div>
 
-                </div>
-            </div>
-        </dialog>
-    );
-}
-
-export function InstructionsModal({ isOpen, onClose }: ModalInfoProps) {
-    const dialogRef = useRef<HTMLDialogElement>(null);
-    const [activeStep, setActiveStep] = useState(0);
-
-    const steps = [
-        {
-            title: "Estados de las materias",
-            description: "Podés llevar un seguimiento de tu avance cambiando el estado de cada materia (Pendiente, En curso, Regular o Aprobada) simplemente presionando el botón correspondiente en la tarjeta.",
-            image: "/materias.png",
-        },
-        {
-            title: "Correlativas",
-            description: "Al presionar la tarjeta de una materia, verás resaltado el camino de sus correlativas. Para volver al modo normal, simplemente presioná fuera del camino resaltado.",
-            image: "/correlativas.png",
-        },
-        {
-            title: "Vistas",
-            description: "Contás con una vista de diagrama y una de lista para visualizar el plan. Elegí la que te resulte más fácil de entender para organizar tus estudios.",
-            image: "/vistas.jpg",
-        },
-        {
-            title: "Privacidad y más",
-            description: "La aplicación no almacena información en servidores; el progreso se guarda en tu dispositivo. En el encabezado tenés acceso al código fuente y al contacto para sugerencias o reportar problemas.",
-            image: "/privacidad.png",
-        },
-    ];
-
-    useEffect(() => {
-        const dialog = dialogRef.current;
-        if (!dialog) return;
-
-        if (isOpen) {
-            dialog.showModal();
-            setActiveStep(0);
-        } else {
-            dialog.close();
-        }
-    }, [isOpen]);
-
-    const handleClose = () => {
-        dialogRef.current?.close();
-        onClose();
-    };
-
-    const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
-        if (e.target === dialogRef.current) {
-            handleClose();
-        }
-    };
-
-    if (!isOpen) return null;
-
-    return (
-        <dialog
-            ref={dialogRef}
-            onCancel={handleClose}
-            onClick={handleBackdropClick}
-            className="backdrop:bg-black/80 backdrop:backdrop-blur-sm m-auto max-w-[95vw] w-full md:max-w-[720px] max-h-[90vh] md:max-h-none rounded-[1.5rem] md:rounded-[2rem] border border-slate-200 bg-white dark:border-neutral-800 dark:bg-black shadow-[0_30px_80px_rgba(0,0,0,0.65)] open:animate-in open:zoom-in-95 open:fade-in-0 flex flex-col"
-        >
-            <div className="flex flex-col md:aspect-[5/4] md:min-h-[450px] overflow-hidden rounded-[1.25rem] md:rounded-[1.75rem] text-slate-800 dark:text-white border border-slate-200 dark:border-neutral-800">
-                <div className="relative h-48 sm:h-64 md:h-[55%] shrink-0 overflow-hidden bg-gradient-to-br from-slate-100 via-white to-slate-200 dark:from-slate-900 dark:via-slate-800 dark:to-slate-950">
-                    <Image
-                        src={steps[activeStep].image}
-                        alt={steps[activeStep].title}
-                        fill
-                        className="object-cover opacity-90 dark:opacity-100"
-                    />
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between overflow-y-auto px-5 py-4 md:px-7 md:py-5">
-                    <div className="space-y-1 md:space-y-3">
-                        <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{steps[activeStep].title}</h3>
-                        <p className="max-w-2xl text-sm md:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                            {steps[activeStep].description}
-                        </p>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-between gap-3">
-                        <div className="flex gap-1">
-                            {steps.map((_, i) => (
-                                <div
-                                    key={i}
-                                    className={`h-1.5 rounded-full transition-all ${i === activeStep ? 'w-6 bg-cyan-500' : 'w-1.5 bg-slate-700'}`}
-                                />
-                            ))}
-                        </div>
-                        <div className="flex gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setActiveStep((prev) => Math.max(prev - 1, 0))}
-                                disabled={activeStep === 0}
-                                className={BOTON_ANTERIOR}
-                            >
-                                Anterior
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    if (activeStep < steps.length - 1) {
-                                        setActiveStep((prev) => prev + 1);
-                                    } else {
-                                        onClose();
-                                    }
-                                }}
-                                className={BOTON_PRINCIPAL}
-                            >
-                                {activeStep === steps.length - 1 ? '¡Listo!' : 'Siguiente'}
-                            </button>
-                        </div>
-                    </div>
                 </div>
             </div>
         </dialog>
