@@ -42,7 +42,7 @@ const ingenieriaMecanica: Carrera = {
         { codigo: "EE025", nombre: "Electrotecnia y Electrónica Básica", año: 4, cuatrimestre: 2, correlativas: ["FI002"], cargaHoraria: 90 },
         // 4° Año - Anual
         { codigo: "ME001", nombre: "Mecánica de Fabricación", año: 4, cuatrimestre: 0, correlativas: ["ES007"], cargaHoraria: 135 },
-        { codigo: "ME005", nombre: "Mecánica de los Fluidos", año: 4, cuatrimestre: 0, correlativas: ["MA042", "FI004"], cargaHoraria: 120 },
+        { codigo: "ME005", nombre: "Mecánica de los Fluidos", año: 4, cuatrimestre: 0, correlativas: ["MA042", "FI004", "MA007"], cargaHoraria: 120 },
         { codigo: "ME024", nombre: "Sistemas de Control", año: 4, cuatrimestre: 0, correlativas: ["MA007"], cargaHoraria: 90 },
         { codigo: "ME007", nombre: "Mecanismos y Elementos de Máquina", año: 4, cuatrimestre: 0, correlativas: ["ES004", "ES007", "FI005"], cargaHoraria: 150 },
         { codigo: "ME022", nombre: "Optativa I", año: 4, cuatrimestre: 0, correlativas: [], cargaHoraria: 75, esOptativa: true, grupoOptativa: "optativa1" },

@@ -98,6 +98,10 @@ export default function MateriaCard({
     }
 
     const estadoMostrar = getRealEstado();
+    const isPendiente = estadoMostrar === "pendiente";
+    const estilosContenidoPendiente = isAtenuada
+        ? "opacity-20 blur-[2px]"
+        : isBloqueada ? "opacity-85 dark:opacity-60" : "";
 
     const getEstilosEstado = () => {
         if (isSeleccionada || isDestacada) {
@@ -122,7 +126,7 @@ export default function MateriaCard({
                 return "border-blue-800 bg-blue-100 backdrop-blur-sm dark:border-cyan-700 dark:bg-[#0a1a1f]";
             default:
                 if (isBloqueada) {
-                    return "border-slate-400 bg-slate-100 dark:border-slate-600/40 dark:bg-[#0f1520]/80";
+                    return "border-slate-400 bg-slate-100 dark:border-slate-600/40 dark:bg-[#0f1520]";
                 }
                 return "border-slate-500 bg-white backdrop-blur-sm dark:border-slate-600/40 dark:bg-[#0f1520]";
         }
@@ -141,16 +145,18 @@ export default function MateriaCard({
             className={`
         relative cursor-pointer select-none rounded-md border-2 px-1.5 py-1
         transition-all duration-300 ease-out
-        hover:scale-[1.03] hover:shadow-lg hover:z-50
+        hover:scale-[1.03] hover:shadow-lg
+        ${isAtenuada ? "" : "hover:z-50"}
         w-full md:rounded-lg md:border-[3px] md:min-w-[140px] md:max-w-[400px] md:mx-auto md:px-3 md:py-2
         ${getEstilosEstado()}
         dark:border dark:md:border-2
-        ${isAtenuada ? "opacity-20 blur-[2px]" : "opacity-100"}
-        ${isBloqueada ? "opacity-85 dark:opacity-60 grayscale backdrop-blur-sm" : ""}
+        ${isAtenuada && !isPendiente ? "opacity-20 blur-[2px]" : ""}
+        ${isBloqueada ? "grayscale" : ""}
+        ${isBloqueada && !isPendiente ? "opacity-85 dark:opacity-60 backdrop-blur-sm" : ""}
         ${isDestacada || isSeleccionada ? "z-20 shadow-xl" : "z-0"}
       `}
         >
-            <div className="flex flex-col gap-0 h-full">
+            <div className={`flex flex-col gap-0 h-full ${isPendiente ? estilosContenidoPendiente : ""}`}>
                 <span className="text-[8px] font-mono text-slate-600 dark:text-slate-400 md:text-[10px]">
                     {codigoAMostrar}
                 </span>
